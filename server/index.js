@@ -83,6 +83,14 @@ function nonEmptyExpr(col) {
   return `NULLIF(TRIM(COALESCE(${id}::text, '')), '')`;
 }
 
+function stripControlChars(str) {
+  return String(str || '').replace(/^\]d2|^\]C1/i, '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+}
+
+function strippedExpr(col) {
+  return `REGEXP_REPLACE(${nonEmptyExpr(col)}, E'[\\\\x00-\\\\x1F\\\\x7F]', '', 'g')`;
+}
+
 async function fetchAggregationStats(client, where, params, levels) {
   if (!levels || levels.length === 0) {
     return { levels: [], stats: [], unaggregatedCount: 0 };
@@ -965,6 +973,8 @@ app.post('/api/aggregation/search', async (req, res) => {
     let matchedValue = null;
     let exactMatch = true;
 
+    const cleanTrimmed = stripControlChars(trimmed);
+
     // 1) Exact match across hierarchy levels (top-down) and then `code`
     for (const lvl of levels) {
       const r = await client.query(
@@ -986,18 +996,44 @@ app.post('/api/aggregation/search', async (req, res) => {
       }
     }
 
+    // 1.5) Exact match ignoring invisible control characters (e.g. GS 0x1D stripped by HID scanner)
+    if (!matchedLevel && cleanTrimmed) {
+      for (const lvl of levels) {
+        const r = await client.query(
+          `SELECT ${nonEmptyExpr(lvl)} AS val FROM codes WHERE ${strippedExpr(lvl)} = $1 LIMIT 1;`,
+          [cleanTrimmed]
+        );
+        if (r.rows.length > 0) {
+          matchedLevel = lvl;
+          matchedValue = r.rows[0].val;
+          break;
+        }
+      }
+
+      if (!matchedLevel) {
+        const r = await client.query(
+          `SELECT code AS val FROM codes WHERE ${strippedExpr('code')} = $1 LIMIT 1;`,
+          [cleanTrimmed]
+        );
+        if (r.rows.length > 0) {
+          matchedLevel = 'code';
+          matchedValue = r.rows[0].val;
+        }
+      }
+    }
+
     // 2) Fallback: partial match (LIKE %query%)
-    if (!matchedLevel) {
+    if (!matchedLevel && cleanTrimmed) {
       exactMatch = false;
       const matches = [];
       for (const lvl of levels) {
         const r = await client.query(
           `SELECT ${nonEmptyExpr(lvl)} AS val, COUNT(*)::int AS items_count
            FROM codes
-           WHERE ${nonEmptyExpr(lvl)} ILIKE $1
+           WHERE ${strippedExpr(lvl)} ILIKE $1
            GROUP BY ${nonEmptyExpr(lvl)}
            LIMIT 10;`,
-          [`%${trimmed}%`]
+          [`%${cleanTrimmed}%`]
         );
         for (const row of r.rows) {
           matches.push({ level: lvl, value: row.val, itemsCount: Number(row.items_count || 0) });
@@ -1005,8 +1041,8 @@ app.post('/api/aggregation/search', async (req, res) => {
       }
       if (matches.length < 15) {
         const r = await client.query(
-          `SELECT code AS val FROM codes WHERE code ILIKE $1 LIMIT ${15 - matches.length};`,
-          [`%${trimmed}%`]
+          `SELECT code AS val FROM codes WHERE ${strippedExpr('code')} ILIKE $1 LIMIT ${15 - matches.length};`,
+          [`%${cleanTrimmed}%`]
         );
         for (const row of r.rows) {
           matches.push({ level: 'code', value: row.val, itemsCount: 1 });
@@ -1195,10 +1231,14 @@ app.post('/api/full', async (req, res) => {
     where = `code LIKE $${params.length} AND ` + where;
   }
 
-  // If searchCode provided, apply granular code filter
+  // If searchCode provided, apply granular code filter (ignoring GS/control chars if stripped by HID scanner)
   if (searchCode) {
-    params.push(`%${searchCode}%`);
-    where = `code LIKE $${params.length} AND ` + where;
+    const cleanSearch = stripControlChars(searchCode);
+    if (cleanSearch) {
+      params.push(`%${cleanSearch}%`);
+      const pIdx = params.length;
+      where = `(code LIKE $${pIdx} OR REGEXP_REPLACE(code, E'[\\\\x00-\\\\x1F\\\\x7F]', '', 'g') LIKE $${pIdx}) AND ` + where;
+    }
   }
 
   // Filter by status if provided and not 'all'
@@ -1309,10 +1349,14 @@ app.post('/api/delete', async (req, res) => {
     where = `code LIKE $${params.length} AND ` + where;
   }
 
-  // searchCode filter
+  // searchCode filter (ignoring GS/control chars if stripped by HID scanner)
   if (searchCode) {
-    params.push(`%${searchCode}%`);
-    where = `code LIKE $${params.length} AND ` + where;
+    const cleanSearch = stripControlChars(searchCode);
+    if (cleanSearch) {
+      params.push(`%${cleanSearch}%`);
+      const pIdx = params.length;
+      where = `(code LIKE $${pIdx} OR REGEXP_REPLACE(code, E'[\\\\x00-\\\\x1F\\\\x7F]', '', 'g') LIKE $${pIdx}) AND ` + where;
+    }
   }
 
   // status filter

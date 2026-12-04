@@ -1,6 +1,7 @@
 
 import React, { useState, useRef } from 'react';
 import { DbConnection, Product, DateField, FullCodeRecord } from '../types';
+import { handleScannerKeyDown, normalizeScannedCode, useScannerHotkeysGuard, useSerialScanner } from '../utils/scannerInput';
 
 interface MaintenanceDashboardProps {
   connections: DbConnection[];
@@ -17,6 +18,13 @@ const MaintenanceDashboard: React.FC<MaintenanceDashboardProps> = ({ connections
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [customStatus, setCustomStatus] = useState<string>('');
   const [searchCode, setSearchCode] = useState<string>('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+
+  useScannerHotkeysGuard(isSearchFocused);
+
+  const serialScanner = useSerialScanner((scanned) => {
+    setSearchCode(scanned);
+  });
   
   const [isLoading, setIsLoading] = useState(false);
   const [foundCount, setFoundCount] = useState<number | null>(null);
@@ -367,14 +375,41 @@ const MaintenanceDashboard: React.FC<MaintenanceDashboardProps> = ({ connections
         </div>
 
         <div className="space-y-2 md:col-span-2">
-          <label className="text-sm font-semibold text-gray-700">6. Поиск по коду (целиком или часть)</label>
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-sm font-semibold text-gray-700">6. Поиск по коду (целиком или часть)</label>
+            {serialScanner.isSupported && (
+              <button
+                type="button"
+                onClick={serialScanner.isConnected ? serialScanner.disconnect : serialScanner.connect}
+                disabled={serialScanner.isConnecting}
+                className={`px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors ${
+                  serialScanner.isConnected
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
+                    : 'bg-gray-50 border-gray-300 text-gray-700 hover:bg-gray-100'
+                }`}
+                title="Подключить сканер в режиме виртуального COM-порта (Bluetooth SPP)"
+              >
+                {serialScanner.isConnecting
+                  ? 'Подключение...'
+                  : serialScanner.isConnected
+                  ? '🟢 COM-сканер'
+                  : '🔌 COM-сканер'}
+              </button>
+            )}
+          </div>
+          {serialScanner.error && (
+            <div className="text-xs text-red-600">{serialScanner.error}</div>
+          )}
           <div className="flex gap-2">
             <input
               type="text"
               placeholder="Например: 01046... или конкретный хвост"
-              className="flex-1 border border-gray-300 rounded-lg p-2 bg-[#F9FAFB] focus:ring-2 focus:ring-blue-500 outline-none transition-colors"
+              className="flex-1 border border-gray-300 rounded-lg p-2 bg-[#F9FAFB] focus:ring-2 focus:ring-blue-500 outline-none transition-colors font-mono"
               value={searchCode}
-              onChange={e => setSearchCode(e.target.value)}
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setIsSearchFocused(false)}
+              onChange={e => setSearchCode(normalizeScannedCode(e.target.value))}
+              onKeyDown={e => handleScannerKeyDown(e, () => handleSearch(true), setSearchCode)}
             />
           </div>
         </div>

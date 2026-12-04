@@ -6,6 +6,7 @@ import {
 import { exportToCsv, exportToExcel } from '../services/dbService';
 import { postJson, ContainerNode, LeavesTable, LEVEL_TITLES, LEVEL_STYLES, TreeCtx } from './AggregationTree';
 import AggregationAnomalies from './AggregationAnomalies';
+import { handleScannerKeyDown, normalizeScannedCode, useScannerHotkeysGuard, useSerialScanner } from '../utils/scannerInput';
 
 interface Props {
   connections: DbConnection[];
@@ -41,12 +42,22 @@ const AggregationDashboard: React.FC<Props> = ({ connections, products, fieldLab
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [searchResult, setSearchResult] = useState<AggregationSearchResult | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [exportFormat, setExportFormat] = useState<'excel' | 'csv'>('excel');
   const [treeKey, setTreeKey] = useState(0);
   const lastPresetVersion = useRef<number>(-1);
+
+  useScannerHotkeysGuard(isSearchFocused);
+
+  const serialScanner = useSerialScanner((scanned) => {
+    setSearchQuery(scanned);
+    if (getConn(filters.dbId)) {
+      void runSearch(scanned);
+    }
+  });
 
   const labelOf = (level: string) => fieldLabels[level] || LEVEL_TITLES[level] || level;
   const getConn = (dbId: string) => connections.find(c => c.id === dbId);
@@ -114,7 +125,7 @@ const AggregationDashboard: React.FC<Props> = ({ connections, products, fieldLab
   };
 
   const runSearch = async (query: string) => {
-    const q = query.trim();
+    const q = normalizeScannedCode(query);
     if (!q) return;
     const conn = getConn(filters.dbId);
     if (!conn) { alert('Выберите базу данных'); return; }
@@ -217,14 +228,40 @@ const AggregationDashboard: React.FC<Props> = ({ connections, products, fieldLab
 
       {/* Search */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4" data-tour="aggregation-search">
-        <h3 className="font-bold text-gray-700">Поиск по любому коду (штучка, короб, палета)</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-bold text-gray-700">Поиск по любому коду (штучка, короб, палета)</h3>
+          {serialScanner.isSupported && (
+            <button
+              type="button"
+              onClick={serialScanner.isConnected ? serialScanner.disconnect : serialScanner.connect}
+              disabled={serialScanner.isConnecting}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                serialScanner.isConnected
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
+                  : 'bg-gray-50 border-gray-300 text-gray-700 hover:bg-gray-100'
+              }`}
+              title="Подключить сканер в режиме виртуального COM-порта (Bluetooth SPP) — передаёт GS без горячих клавиш"
+            >
+              {serialScanner.isConnecting
+                ? 'Подключение...'
+                : serialScanner.isConnected
+                ? '🟢 COM-сканер подключён (Отключить)'
+                : '🔌 Подключить COM-сканер'}
+            </button>
+          )}
+        </div>
+        {serialScanner.error && (
+          <div className="text-xs text-red-600">{serialScanner.error}</div>
+        )}
         <div className="flex gap-3">
           <input
             className={`${inputCls} font-mono`}
             placeholder="Отсканируйте или вставьте код..."
             value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter') runSearch(searchQuery); }}
+            onFocus={() => setIsSearchFocused(true)}
+            onBlur={() => setIsSearchFocused(false)}
+            onChange={e => setSearchQuery(normalizeScannedCode(e.target.value))}
+            onKeyDown={e => handleScannerKeyDown(e, () => runSearch(searchQuery), setSearchQuery)}
           />
           <button type="button" onClick={() => runSearch(searchQuery)} disabled={isSearching}
             className="px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg disabled:opacity-50">

@@ -29551,6 +29551,12 @@ function nonEmptyExpr(col) {
   const id = escapeIdentifier2(col);
   return `NULLIF(TRIM(COALESCE(${id}::text, '')), '')`;
 }
+function stripControlChars(str) {
+  return String(str || "").replace(/^\]d2|^\]C1/i, "").replace(/[\u0000-\u001F\u007F]/g, "").trim();
+}
+function strippedExpr(col) {
+  return `REGEXP_REPLACE(${nonEmptyExpr(col)}, E'[\\\\x00-\\\\x1F\\\\x7F]', '', 'g')`;
+}
 async function fetchAggregationStats(client, where, params, levels) {
   if (!levels || levels.length === 0) {
     return { levels: [], stats: [], unaggregatedCount: 0 };
@@ -30341,6 +30347,7 @@ app.post("/api/aggregation/search", async (req, res) => {
     let matchedLevel = null;
     let matchedValue = null;
     let exactMatch = true;
+    const cleanTrimmed = stripControlChars(trimmed);
     for (const lvl of levels) {
       const r = await client.query(
         `SELECT ${nonEmptyExpr(lvl)} AS val FROM codes WHERE ${nonEmptyExpr(lvl)} = $1 LIMIT 1;`,
@@ -30359,17 +30366,40 @@ app.post("/api/aggregation/search", async (req, res) => {
         matchedValue = r.rows[0].val;
       }
     }
-    if (!matchedLevel) {
+    if (!matchedLevel && cleanTrimmed) {
+      for (const lvl of levels) {
+        const r = await client.query(
+          `SELECT ${nonEmptyExpr(lvl)} AS val FROM codes WHERE ${strippedExpr(lvl)} = $1 LIMIT 1;`,
+          [cleanTrimmed]
+        );
+        if (r.rows.length > 0) {
+          matchedLevel = lvl;
+          matchedValue = r.rows[0].val;
+          break;
+        }
+      }
+      if (!matchedLevel) {
+        const r = await client.query(
+          `SELECT code AS val FROM codes WHERE ${strippedExpr("code")} = $1 LIMIT 1;`,
+          [cleanTrimmed]
+        );
+        if (r.rows.length > 0) {
+          matchedLevel = "code";
+          matchedValue = r.rows[0].val;
+        }
+      }
+    }
+    if (!matchedLevel && cleanTrimmed) {
       exactMatch = false;
       const matches = [];
       for (const lvl of levels) {
         const r = await client.query(
           `SELECT ${nonEmptyExpr(lvl)} AS val, COUNT(*)::int AS items_count
            FROM codes
-           WHERE ${nonEmptyExpr(lvl)} ILIKE $1
+           WHERE ${strippedExpr(lvl)} ILIKE $1
            GROUP BY ${nonEmptyExpr(lvl)}
            LIMIT 10;`,
-          [`%${trimmed}%`]
+          [`%${cleanTrimmed}%`]
         );
         for (const row of r.rows) {
           matches.push({ level: lvl, value: row.val, itemsCount: Number(row.items_count || 0) });
@@ -30377,8 +30407,8 @@ app.post("/api/aggregation/search", async (req, res) => {
       }
       if (matches.length < 15) {
         const r = await client.query(
-          `SELECT code AS val FROM codes WHERE code ILIKE $1 LIMIT ${15 - matches.length};`,
-          [`%${trimmed}%`]
+          `SELECT code AS val FROM codes WHERE ${strippedExpr("code")} ILIKE $1 LIMIT ${15 - matches.length};`,
+          [`%${cleanTrimmed}%`]
         );
         for (const row of r.rows) {
           matches.push({ level: "code", value: row.val, itemsCount: 1 });
@@ -30553,8 +30583,12 @@ app.post("/api/full", async (req, res) => {
     where = `code LIKE $${params.length} AND ` + where;
   }
   if (searchCode) {
-    params.push(`%${searchCode}%`);
-    where = `code LIKE $${params.length} AND ` + where;
+    const cleanSearch = stripControlChars(searchCode);
+    if (cleanSearch) {
+      params.push(`%${cleanSearch}%`);
+      const pIdx = params.length;
+      where = `(code LIKE $${pIdx} OR REGEXP_REPLACE(code, E'[\\\\x00-\\\\x1F\\\\x7F]', '', 'g') LIKE $${pIdx}) AND ` + where;
+    }
   }
   if (status && status !== "all") {
     params.push(status);
@@ -30645,8 +30679,12 @@ app.post("/api/delete", async (req, res) => {
     where = `code LIKE $${params.length} AND ` + where;
   }
   if (searchCode) {
-    params.push(`%${searchCode}%`);
-    where = `code LIKE $${params.length} AND ` + where;
+    const cleanSearch = stripControlChars(searchCode);
+    if (cleanSearch) {
+      params.push(`%${cleanSearch}%`);
+      const pIdx = params.length;
+      where = `(code LIKE $${pIdx} OR REGEXP_REPLACE(code, E'[\\\\x00-\\\\x1F\\\\x7F]', '', 'g') LIKE $${pIdx}) AND ` + where;
+    }
   }
   if (status && status !== "all") {
     params.push(status);
@@ -30704,8 +30742,8 @@ app.post("/api/settings", async (req, res) => {
 });
 var CURRENT_VERSION = "2.1.1";
 try {
-  if ("2.1.19") {
-    CURRENT_VERSION = "2.1.19";
+  if ("2.1.20") {
+    CURRENT_VERSION = "2.1.20";
   } else {
     const pkgPath = import_path.default.join(process.cwd(), "package.json");
     if (import_fs.default.existsSync(pkgPath)) {
