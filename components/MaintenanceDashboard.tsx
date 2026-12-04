@@ -1,6 +1,7 @@
 
 import React, { useState, useRef } from 'react';
 import { DbConnection, Product, DateField, FullCodeRecord } from '../types';
+import ScannerSetupModal from './ScannerSetupModal';
 import { handleScannerKeyDown, normalizeScannedCode, useScannerHotkeysGuard, useSerialScanner } from '../utils/scannerInput';
 
 interface MaintenanceDashboardProps {
@@ -19,6 +20,7 @@ const MaintenanceDashboard: React.FC<MaintenanceDashboardProps> = ({ connections
   const [customStatus, setCustomStatus] = useState<string>('');
   const [searchCode, setSearchCode] = useState<string>('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [showScannerSetup, setShowScannerSetup] = useState(false);
 
   useScannerHotkeysGuard(isSearchFocused);
 
@@ -378,23 +380,33 @@ const MaintenanceDashboard: React.FC<MaintenanceDashboardProps> = ({ connections
           <div className="flex items-center justify-between gap-2">
             <label className="text-sm font-semibold text-gray-700">6. Поиск по коду (целиком или часть)</label>
             {serialScanner.isSupported && (
-              <button
-                type="button"
-                onClick={serialScanner.isConnected ? serialScanner.disconnect : serialScanner.connect}
-                disabled={serialScanner.isConnecting}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors ${
-                  serialScanner.isConnected
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
-                    : 'bg-gray-50 border-gray-300 text-gray-700 hover:bg-gray-100'
-                }`}
-                title="Подключить сканер в режиме виртуального COM-порта (Bluetooth SPP)"
-              >
-                {serialScanner.isConnecting
-                  ? 'Подключение...'
-                  : serialScanner.isConnected
-                  ? '🟢 COM-сканер'
-                  : '🔌 COM-сканер'}
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={serialScanner.isConnected ? serialScanner.disconnect : serialScanner.connect}
+                  disabled={serialScanner.isConnecting}
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors ${
+                    serialScanner.isConnected
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
+                      : 'bg-gray-50 border-gray-300 text-gray-700 hover:bg-gray-100'
+                  }`}
+                  title="Подключить сканер в режиме виртуального COM-порта"
+                >
+                  {serialScanner.isConnecting
+                    ? 'Подключение...'
+                    : serialScanner.isConnected
+                    ? '🟢 COM-сканер'
+                    : '🔌 COM-сканер'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowScannerSetup(true)}
+                  className="px-2 py-1 rounded-md text-xs border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                  title="QR-коды для перевода сканера Mindeo в COM-порт и отключения суффикса"
+                >
+                  ⚙️ QR
+                </button>
+              </div>
             )}
           </div>
           {serialScanner.error && (
@@ -543,6 +555,15 @@ const MaintenanceDashboard: React.FC<MaintenanceDashboardProps> = ({ connections
           </div>
         </div>
       )}
+
+      <ScannerSetupModal
+        isOpen={showScannerSetup || serialScanner.needsSetupPrompt}
+        onClose={() => {
+          setShowScannerSetup(false);
+          serialScanner.dismissSetupPrompt();
+        }}
+        onRetryConnect={() => void serialScanner.connect()}
+      />
     </div>
   );
 };

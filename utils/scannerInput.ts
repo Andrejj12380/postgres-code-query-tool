@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useEffect, useRef, useState, useCallback } from 'react';
 
 const ALLOWED_CTRL_KEYS = new Set(['c', 'v', 'x', 'a', 'z', 'y', 'с', 'м', 'ч', 'ф', 'я', 'н']);
@@ -128,6 +129,7 @@ export function useSerialScanner(onScan: (code: string) => void) {
   const [isConnected, setIsConnected] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsSetupPrompt, setNeedsSetupPrompt] = useState(false);
 
   const portRef = useRef<SerialPortLike | null>(null);
   const readerRef = useRef<ReadableStreamDefaultReader<Uint8Array> | null>(null);
@@ -172,6 +174,7 @@ export function useSerialScanner(onScan: (code: string) => void) {
       portRef.current = port;
       setIsConnected(true);
       setIsConnecting(false);
+      setNeedsSetupPrompt(false);
 
       const decoder = new TextDecoder('utf-8');
       let buffer = '';
@@ -234,8 +237,11 @@ export function useSerialScanner(onScan: (code: string) => void) {
       })();
     } catch (err) {
       setIsConnecting(false);
-      // Ignore user cancelling port picker
-      if (err instanceof DOMException && err.name === 'NotFoundError') return;
+      // User cancelled port picker or no COM devices were available -> offer scanner setup QR modal
+      if (err instanceof DOMException && err.name === 'NotFoundError') {
+        setNeedsSetupPrompt(true);
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Не удалось подключить COM-порт');
       await disconnect();
     }
@@ -247,5 +253,16 @@ export function useSerialScanner(onScan: (code: string) => void) {
     };
   }, [disconnect]);
 
-  return { isSupported, isConnected, isConnecting, error, connect, disconnect };
+  const dismissSetupPrompt = useCallback(() => setNeedsSetupPrompt(false), []);
+
+  return {
+    isSupported,
+    isConnected,
+    isConnecting,
+    error,
+    needsSetupPrompt,
+    dismissSetupPrompt,
+    connect,
+    disconnect,
+  };
 }

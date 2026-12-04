@@ -6,6 +6,7 @@ import {
 import { exportToCsv, exportToExcel } from '../services/dbService';
 import { postJson, ContainerNode, LeavesTable, LEVEL_TITLES, LEVEL_STYLES, TreeCtx } from './AggregationTree';
 import AggregationAnomalies from './AggregationAnomalies';
+import ScannerSetupModal from './ScannerSetupModal';
 import { handleScannerKeyDown, normalizeScannedCode, useScannerHotkeysGuard, useSerialScanner } from '../utils/scannerInput';
 
 interface Props {
@@ -48,6 +49,7 @@ const AggregationDashboard: React.FC<Props> = ({ connections, products, fieldLab
   const [isSearching, setIsSearching] = useState(false);
   const [exportFormat, setExportFormat] = useState<'excel' | 'csv'>('excel');
   const [treeKey, setTreeKey] = useState(0);
+  const [showScannerSetup, setShowScannerSetup] = useState(false);
   const lastPresetVersion = useRef<number>(-1);
 
   useScannerHotkeysGuard(isSearchFocused);
@@ -231,23 +233,33 @@ const AggregationDashboard: React.FC<Props> = ({ connections, products, fieldLab
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-bold text-gray-700">Поиск по любому коду (штучка, короб, палета)</h3>
           {serialScanner.isSupported && (
-            <button
-              type="button"
-              onClick={serialScanner.isConnected ? serialScanner.disconnect : serialScanner.connect}
-              disabled={serialScanner.isConnecting}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-                serialScanner.isConnected
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
-                  : 'bg-gray-50 border-gray-300 text-gray-700 hover:bg-gray-100'
-              }`}
-              title="Подключить сканер в режиме виртуального COM-порта (Bluetooth SPP) — передаёт GS без горячих клавиш"
-            >
-              {serialScanner.isConnecting
-                ? 'Подключение...'
-                : serialScanner.isConnected
-                ? '🟢 COM-сканер подключён (Отключить)'
-                : '🔌 Подключить COM-сканер'}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={serialScanner.isConnected ? serialScanner.disconnect : serialScanner.connect}
+                disabled={serialScanner.isConnecting}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                  serialScanner.isConnected
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
+                    : 'bg-gray-50 border-gray-300 text-gray-700 hover:bg-gray-100'
+                }`}
+                title="Подключить сканер в режиме виртуального COM-порта — передаёт GS без горячих клавиш"
+              >
+                {serialScanner.isConnecting
+                  ? 'Подключение...'
+                  : serialScanner.isConnected
+                  ? '🟢 COM-сканер подключён (Отключить)'
+                  : '🔌 Подключить COM-сканер'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowScannerSetup(true)}
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                title="QR-коды для перевода сканера Mindeo в COM-порт и отключения суффикса"
+              >
+                ⚙️ QR настройки
+              </button>
+            </div>
           )}
         </div>
         {serialScanner.error && (
@@ -387,6 +399,15 @@ const AggregationDashboard: React.FC<Props> = ({ connections, products, fieldLab
           )}
         </>
       )}
+
+      <ScannerSetupModal
+        isOpen={showScannerSetup || serialScanner.needsSetupPrompt}
+        onClose={() => {
+          setShowScannerSetup(false);
+          serialScanner.dismissSetupPrompt();
+        }}
+        onRetryConnect={() => void serialScanner.connect()}
+      />
     </div>
   );
 };
