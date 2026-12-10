@@ -30006,7 +30006,7 @@ app.post("/api/print-summary", async (req, res) => {
   }
   if (expirationDays && !isNaN(expirationDays) && Number(expirationDays) > 0) {
     params.push(Number(expirationDays));
-    where += ` AND dtime_ins >= NOW() - ($${params.length} || ' days')::interval`;
+    where += ` AND dtime_ins >= NOW() - ($${params.length} * INTERVAL '1 day')`;
   }
   try {
     const client = await connectWithFallback(connection);
@@ -30742,8 +30742,8 @@ app.post("/api/settings", async (req, res) => {
 });
 var CURRENT_VERSION = "2.1.1";
 try {
-  if ("2.1.21") {
-    CURRENT_VERSION = "2.1.21";
+  if ("2.1.22") {
+    CURRENT_VERSION = "2.1.22";
   } else {
     const pkgPath = import_path.default.join(process.cwd(), "package.json");
     if (import_fs.default.existsSync(pkgPath)) {

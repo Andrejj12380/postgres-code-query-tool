@@ -122,7 +122,7 @@ const PrintDashboard: React.FC<PrintDashboardProps> = ({ connections, products }
                 </div>
 
                 <div className="space-y-2 lg:col-span-1" data-tour="print-expiration-days">
-                    <label className="text-sm font-semibold text-gray-700">3. Срок годности (дней)</label>
+                    <label className="text-sm font-semibold text-gray-700">3. Период от текущего момента (суток)</label>
                     <input
                         type="number"
                         min="1"
@@ -130,7 +130,7 @@ const PrintDashboard: React.FC<PrintDashboardProps> = ({ connections, products }
                         className="w-full border border-gray-300 rounded-lg p-2 bg-[#F9FAFB] focus:ring-2 focus:ring-blue-500 outline-none transition-colors"
                         value={expirationDays}
                         onChange={e => setExpirationDays(e.target.value)}
-                        title="Укажите количество дней, старше которых коды не подлежат печати"
+                        title="Укажите количество суток от текущего момента для выборки кодов"
                     />
                 </div>
 

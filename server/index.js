@@ -597,7 +597,7 @@ app.post('/api/print-summary', async (req, res) => {
   // Filter out codes older than expirationDays
   if (expirationDays && !isNaN(expirationDays) && Number(expirationDays) > 0) {
     params.push(Number(expirationDays));
-    where += ` AND dtime_ins >= NOW() - ($${params.length} || ' days')::interval`;
+    where += ` AND dtime_ins >= NOW() - ($${params.length} * INTERVAL '1 day')`;
   }
 
   try {
