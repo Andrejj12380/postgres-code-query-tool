@@ -23,19 +23,26 @@ app.use(express.json());
 const validateDateField = (field) => ['production_date', 'dtime_ins'].includes(field);
 const escapeIdentifier = (name) => `"${String(name).replace(/"/g, '""')}"`;
 
-async function getCodesTableColumns(client) {
+async function getTableColumns(client, tableName) {
+  if (!['codes', 'printable_codes'].includes(tableName)) {
+    throw new Error(`Unsupported table: ${tableName}`);
+  }
   const result = await client.query(`
     SELECT a.attname AS column_name, format_type(a.atttypid, a.atttypmod) AS data_type
     FROM pg_attribute a
-    WHERE a.attrelid = 'codes'::regclass
+    WHERE a.attrelid = $1::regclass
       AND a.attnum > 0
       AND NOT a.attisdropped
     ORDER BY a.attnum;
-  `);
+  `, [tableName]);
   return result.rows.map(r => ({
     name: r.column_name,
     dataType: r.data_type
   }));
+}
+
+async function getCodesTableColumns(client) {
+  return getTableColumns(client, 'codes');
 }
 
 const AGGREGATION_HIERARCHY = ['sscc1', 'sscc', 'grcode'];
@@ -621,6 +628,76 @@ app.post('/api/print-summary', async (req, res) => {
   } catch (err) {
     console.error('Print summary query error', err);
     res.status(500).send(err?.message || 'Print summary query error');
+  }
+});
+
+app.post('/api/print-search', async (req, res) => {
+  const { connection, query, selectedGtin } = req.body;
+  const trimmed = typeof query === 'string' ? query.trim() : '';
+  if (!connection || !trimmed) return res.status(400).send('Missing connection or query');
+
+  const cleanTrimmed = stripControlChars(trimmed);
+  let client;
+
+  const queryTable = async (tableName, limit) => {
+    const cols = await getTableColumns(client, tableName);
+    const colSet = new Set(cols.map(c => c.name));
+    const desiredCols = ['id', 'code', 'status', 'dtime_ins', 'dtime_status', 'dtime_print', 'production_date'];
+    const selectCols = desiredCols.filter(c => colSet.has(c)).map(escapeIdentifier);
+    if (selectCols.length === 0) return [];
+
+    const orderBy = colSet.has('id') ? 'ORDER BY id DESC' : (colSet.has('dtime_ins') ? 'ORDER BY dtime_ins DESC' : '');
+    const gtinFilter = selectedGtin && selectedGtin !== 'all' ? ` AND code LIKE $${2}` : '';
+    const baseParams = gtinFilter ? [trimmed, `%${selectedGtin}%`] : [trimmed];
+
+    // 1) Exact match
+    let sql = `SELECT ${selectCols.join(', ')} FROM ${tableName} WHERE code = $1${gtinFilter} ${orderBy} LIMIT ${limit};`;
+    let r = await client.query(sql, baseParams);
+    if (r.rows.length > 0) return r.rows;
+
+    // 2) Exact match ignoring control characters (GS)
+    if (cleanTrimmed) {
+      const cleanParams = gtinFilter ? [cleanTrimmed, `%${selectedGtin}%`] : [cleanTrimmed];
+      sql = `SELECT ${selectCols.join(', ')} FROM ${tableName} WHERE ${strippedExpr('code')} = $1${gtinFilter} ${orderBy} LIMIT ${limit};`;
+      r = await client.query(sql, cleanParams);
+      if (r.rows.length > 0) return r.rows;
+
+      // 3) Partial match
+      const likeParams = gtinFilter ? [`%${cleanTrimmed}%`, `%${selectedGtin}%`] : [`%${cleanTrimmed}%`];
+      sql = `SELECT ${selectCols.join(', ')} FROM ${tableName} WHERE (code LIKE $1 OR ${strippedExpr('code')} ILIKE $1)${gtinFilter} ${orderBy} LIMIT ${limit};`;
+      r = await client.query(sql, likeParams);
+      return r.rows;
+    }
+
+    return [];
+  };
+
+  try {
+    client = await connectWithFallback(connection);
+
+    let records = await queryTable('printable_codes', 100);
+    let source = 'printable_codes';
+
+    if (records.length === 0) {
+      try {
+        const codesRecords = await queryTable('codes', 50);
+        if (codesRecords.length > 0) {
+          records = codesRecords;
+          source = 'codes';
+        }
+      } catch {
+        // ignore if codes table does not exist
+      }
+    }
+
+    await client.end();
+    res.json({ records, source });
+  } catch (err) {
+    if (client) {
+      try { await client.end(); } catch {}
+    }
+    console.error('[/api/print-search] Error:', err);
+    res.status(500).send(err?.message || 'Print search error');
   }
 });
 
