@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
-import { DbConnection, Product } from '../types';
+import React, { useState, useEffect } from 'react';
+import { DbConnection, LabelTemplate, PrinterConfig, Product } from '../types';
 import { exportResultsToExcel } from '../services/dbService';
 import ScannerSetupModal from './ScannerSetupModal';
+import LabelDesigner from './LabelDesigner';
+import LabelPrintingTab from './LabelPrintingTab';
+import { buildStaticBitmapsForTemplate } from '../utils/labelBitmap';
 import { handleScannerKeyDown, normalizeScannedCode, useScannerHotkeysGuard, useSerialScanner } from '../utils/scannerInput';
 
 interface PrintCodeRecord {
@@ -17,9 +20,21 @@ interface PrintCodeRecord {
 interface PrintDashboardProps {
     connections: DbConnection[];
     products: Product[];
+    labelTemplates: LabelTemplate[];
+    setLabelTemplates: React.Dispatch<React.SetStateAction<LabelTemplate[]>>;
+    printers: PrinterConfig[];
+    setPrinters: React.Dispatch<React.SetStateAction<PrinterConfig[]>>;
 }
 
-const PrintDashboard: React.FC<PrintDashboardProps> = ({ connections, products }) => {
+const PrintDashboard: React.FC<PrintDashboardProps> = ({
+    connections,
+    products,
+    labelTemplates,
+    setLabelTemplates,
+    printers,
+    setPrinters
+}) => {
+    const [activeSubTab, setActiveSubTab] = useState<'stats' | 'print' | 'designer'>('stats');
     const [selectedDb, setSelectedDb] = useState<string>('');
     const [selectedProductGtin, setSelectedProductGtin] = useState<string>('all');
     const [expirationDays, setExpirationDays] = useState<string>('');
@@ -34,6 +49,70 @@ const PrintDashboard: React.FC<PrintDashboardProps> = ({ connections, products }
     const [codeSearchSource, setCodeSearchSource] = useState<'printable_codes' | 'codes'>('printable_codes');
     const [codeSearchError, setCodeSearchError] = useState<string | null>(null);
     const [showScannerSetup, setShowScannerSetup] = useState(false);
+    const [reprintPrinterId, setReprintPrinterId] = useState<string>(printers[0]?.id || '');
+    const [reprintTemplateId, setReprintTemplateId] = useState<string>(labelTemplates[0]?.id || '');
+    const [reprintingKey, setReprintingKey] = useState<string | null>(null);
+    const [reprintDoneMsg, setReprintDoneMsg] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!printers.some(p => p.id === reprintPrinterId)) {
+            setReprintPrinterId(printers[0]?.id || '');
+        }
+    }, [printers, reprintPrinterId]);
+
+    useEffect(() => {
+        if (!labelTemplates.some(t => t.id === reprintTemplateId)) {
+            setReprintTemplateId(labelTemplates[0]?.id || '');
+        }
+    }, [labelTemplates, reprintTemplateId]);
+
+    const handleReprintCode = async (rec: PrintCodeRecord, rowKey: string) => {
+        const printer = printers.find(p => p.id === reprintPrinterId);
+        const template = labelTemplates.find(t => t.id === reprintTemplateId) || labelTemplates[0];
+        if (!printer) {
+            alert('Сначала добавьте принтер во вкладке «Макеты и принтеры»');
+            return;
+        }
+        if (!template) {
+            alert('Не найден макет этикетки');
+            return;
+        }
+        const conn = connections.find(c => c.id === selectedDb);
+        const gtinMatch = String(rec.code || '').match(/01([0-9]{14})/);
+        const product = gtinMatch ? products.find(p => p.gtin === gtinMatch[1]) : products.find(p => p.gtin === selectedProductGtin);
+        const dateStr = rec.production_date ? String(rec.production_date).slice(0, 10) : new Date().toISOString().slice(0, 10);
+
+        setReprintingKey(rowKey);
+        setReprintDoneMsg(null);
+        try {
+            const apiBase = (import.meta.env.VITE_API_BASE as string) || '';
+            const bitmaps = buildStaticBitmapsForTemplate(template, product, dateStr);
+            const resp = await fetch(`${apiBase}/api/print-jobs/reprint`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    printer,
+                    template,
+                    bitmaps,
+                    code: rec.code,
+                    connection: conn,
+                    recordId: rec.id,
+                    source: codeSearchSource
+                })
+            });
+            if (!resp.ok) throw new Error(await resp.text());
+            setReprintDoneMsg(`Этикетка отправлена на «${printer.name}»`);
+            if (codeSearchSource === 'printable_codes' && rec.id) {
+                setCodeSearchResults(prev =>
+                    prev ? prev.map(item => (item.id === rec.id ? { ...item, status: 1, dtime_status: new Date().toISOString() } : item)) : prev
+                );
+            }
+        } catch (err) {
+            alert('Ошибка перепечати: ' + (err instanceof Error ? err.message : ''));
+        } finally {
+            setReprintingKey(null);
+        }
+    };
 
     useScannerHotkeysGuard(isCodeFocused);
 
@@ -166,7 +245,63 @@ const PrintDashboard: React.FC<PrintDashboardProps> = ({ connections, products }
 
     return (
         <div className="space-y-6 animate-fadeIn pb-12">
-            <h2 className="text-2xl font-bold mb-6">Печать: Статистика нераспечатанных кодов</h2>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <h2 className="text-2xl font-bold">Печать</h2>
+                <div className="inline-flex p-1 bg-gray-200/70 rounded-xl gap-1">
+                    <button
+                        type="button"
+                        onClick={() => setActiveSubTab('stats')}
+                        className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                            activeSubTab === 'stats' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-800'
+                        }`}
+                    >
+                        📊 Остатки и проверка кода
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setActiveSubTab('print')}
+                        className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                            activeSubTab === 'print' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-800'
+                        }`}
+                    >
+                        🖨️ Печать на TSC
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setActiveSubTab('designer')}
+                        className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                            activeSubTab === 'designer' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-800'
+                        }`}
+                    >
+                        📐 Макеты и принтеры
+                    </button>
+                </div>
+            </div>
+
+            {activeSubTab === 'print' ? (
+                <LabelPrintingTab
+                    connections={connections}
+                    products={products}
+                    templates={labelTemplates}
+                    printers={printers}
+                    selectedDb={selectedDb}
+                    setSelectedDb={setSelectedDb}
+                    selectedProductGtin={selectedProductGtin}
+                    setSelectedProductGtin={setSelectedProductGtin}
+                    expirationDays={expirationDays}
+                    setExpirationDays={setExpirationDays}
+                    onGoToDesigner={() => setActiveSubTab('designer')}
+                />
+            ) : activeSubTab === 'designer' ? (
+                <LabelDesigner
+                    templates={labelTemplates}
+                    setTemplates={setLabelTemplates}
+                    printers={printers}
+                    setPrinters={setPrinters}
+                    products={products}
+                />
+            ) : (
+                <>
 
             <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div className="space-y-2 lg:col-span-1" data-tour="print-db-select">
@@ -302,52 +437,95 @@ const PrintDashboard: React.FC<PrintDashboardProps> = ({ connections, products }
                             Код не найден ни в таблице печати (<code className="font-mono">printable_codes</code>), ни в основной таблице (<code className="font-mono">codes</code>).
                         </div>
                     ) : (
-                        <div className="overflow-x-auto border border-gray-200 rounded-lg">
-                            {codeSearchSource === 'codes' && (
-                                <div className="px-4 py-2 bg-blue-50 border-b border-blue-100 text-xs text-blue-800">
-                                    В таблице печати (<code className="font-mono">printable_codes</code>) код не найден, но обнаружен в основной таблице <code className="font-mono">codes</code>:
+                        <div className="space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-semibold text-gray-600">Для перепечати:</span>
+                                    <select
+                                        className="border border-gray-300 rounded px-2 py-1 bg-white"
+                                        value={reprintPrinterId}
+                                        onChange={e => setReprintPrinterId(e.target.value)}
+                                    >
+                                        {printers.length === 0 && <option value="">Нет принтеров...</option>}
+                                        {printers.map(p => (
+                                            <option key={p.id} value={p.id}>{p.name}</option>
+                                        ))}
+                                    </select>
+                                    <select
+                                        className="border border-gray-300 rounded px-2 py-1 bg-white"
+                                        value={reprintTemplateId}
+                                        onChange={e => setReprintTemplateId(e.target.value)}
+                                    >
+                                        {labelTemplates.map(t => (
+                                            <option key={t.id} value={t.id}>{t.name}</option>
+                                        ))}
+                                    </select>
                                 </div>
-                            )}
-                            <table className="min-w-full divide-y divide-gray-200 text-sm">
-                                <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
-                                    <tr>
-                                        <th className="px-4 py-2.5 text-left">Состояние</th>
-                                        <th className="px-4 py-2.5 text-left">Код</th>
-                                        <th className="px-4 py-2.5 text-left">Добавлен</th>
-                                        <th className="px-4 py-2.5 text-left">Дата печати / статуса</th>
-                                        <th className="px-4 py-2.5 text-right">ID</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-100 bg-white">
-                                    {codeSearchResults.map((rec, idx) => {
-                                        const st = Number(rec.status);
-                                        const isUnprinted = codeSearchSource === 'printable_codes' && st === 0;
-                                        return (
-                                            <tr key={`${rec.id ?? rec.code}-${idx}`} className="hover:bg-blue-50/50">
-                                                <td className="px-4 py-2.5 whitespace-nowrap">
-                                                    {isUnprinted ? (
-                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
-                                                            ⏳ Не распечатан (статус 0)
-                                                        </span>
-                                                    ) : (
-                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                                            ✅ Распечатан (статус {String(rec.status ?? '')})
-                                                        </span>
-                                                    )}
-                                                </td>
-                                                <td className="px-4 py-2.5 font-mono text-xs text-gray-800 break-all">{rec.code}</td>
-                                                <td className="px-4 py-2.5 text-xs text-gray-500 whitespace-nowrap">
-                                                    {rec.dtime_ins ? String(rec.dtime_ins).slice(0, 19) : '—'}
-                                                </td>
-                                                <td className="px-4 py-2.5 text-xs text-gray-500 whitespace-nowrap">
-                                                    {(rec.dtime_print || rec.dtime_status) ? String(rec.dtime_print || rec.dtime_status).slice(0, 19) : '—'}
-                                                </td>
-                                                <td className="px-4 py-2.5 text-xs text-gray-400 font-mono text-right">{rec.id ?? '—'}</td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
+                                {reprintDoneMsg && (
+                                    <span className="text-emerald-700 font-semibold">✓ {reprintDoneMsg}</span>
+                                )}
+                            </div>
+
+                            <div className="overflow-x-auto border border-gray-200 rounded-lg">
+                                {codeSearchSource === 'codes' && (
+                                    <div className="px-4 py-2 bg-blue-50 border-b border-blue-100 text-xs text-blue-800">
+                                        В таблице печати (<code className="font-mono">printable_codes</code>) код не найден, но обнаружен в основной таблице <code className="font-mono">codes</code>:
+                                    </div>
+                                )}
+                                <table className="min-w-full divide-y divide-gray-200 text-sm">
+                                    <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+                                        <tr>
+                                            <th className="px-4 py-2.5 text-left">Состояние</th>
+                                            <th className="px-4 py-2.5 text-left">Код</th>
+                                            <th className="px-4 py-2.5 text-left">Добавлен</th>
+                                            <th className="px-4 py-2.5 text-left">Дата печати / статуса</th>
+                                            <th className="px-4 py-2.5 text-right">ID</th>
+                                            <th className="px-4 py-2.5 text-right">Действие</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-100 bg-white">
+                                        {codeSearchResults.map((rec, idx) => {
+                                            const st = Number(rec.status);
+                                            const isUnprinted = codeSearchSource === 'printable_codes' && st === 0;
+                                            const rowKey = `${rec.id ?? rec.code}-${idx}`;
+                                            return (
+                                                <tr key={rowKey} className="hover:bg-blue-50/50">
+                                                    <td className="px-4 py-2.5 whitespace-nowrap">
+                                                        {isUnprinted ? (
+                                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                                                                ⏳ Не распечатан (статус 0)
+                                                            </span>
+                                                        ) : (
+                                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                                                ✅ Распечатан (статус {String(rec.status ?? '')})
+                                                            </span>
+                                                        )}
+                                                    </td>
+                                                    <td className="px-4 py-2.5 font-mono text-xs text-gray-800 break-all">{rec.code}</td>
+                                                    <td className="px-4 py-2.5 text-xs text-gray-500 whitespace-nowrap">
+                                                        {rec.dtime_ins ? String(rec.dtime_ins).slice(0, 19) : '—'}
+                                                    </td>
+                                                    <td className="px-4 py-2.5 text-xs text-gray-500 whitespace-nowrap">
+                                                        {(rec.dtime_print || rec.dtime_status) ? String(rec.dtime_print || rec.dtime_status).slice(0, 19) : '—'}
+                                                    </td>
+                                                    <td className="px-4 py-2.5 text-xs text-gray-400 font-mono text-right">{rec.id ?? '—'}</td>
+                                                    <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                                                        <button
+                                                            type="button"
+                                                            disabled={reprintingKey === rowKey || printers.length === 0}
+                                                            onClick={() => void handleReprintCode(rec, rowKey)}
+                                                            className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold disabled:opacity-50 shadow-sm"
+                                                            title="Отправить этот код на печать повторно"
+                                                        >
+                                                            {reprintingKey === rowKey ? 'Печать...' : '🖨️ Перепечатать'}
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     )
                 )}
@@ -417,6 +595,8 @@ const PrintDashboard: React.FC<PrintDashboardProps> = ({ connections, products }
                 }}
                 onRetryConnect={() => void serialScanner.connect()}
             />
+                </>
+            )}
         </div>
     );
 };

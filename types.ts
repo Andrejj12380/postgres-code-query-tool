@@ -13,7 +13,144 @@ export interface Settings {
   connections: DbConnection[];
   products: Product[];
   fieldLabels?: Record<string, string>;
+  labelTemplates?: LabelTemplate[];
+  printers?: PrinterConfig[];
 }
+
+export type LabelElementType =
+  | 'datamatrix'
+  | 'productName'
+  | 'gtin'
+  | 'productionDate'
+  | 'codeText'
+  | 'customText';
+
+export interface LabelElement {
+  id: string;
+  type: LabelElementType;
+  label: string;
+  xMm: number;
+  yMm: number;
+  widthMm: number;
+  heightMm: number;
+  fontSizePt?: number;
+  bold?: boolean;
+  moduleSizeDots?: number;
+  gs1Mode?: boolean;
+  tailLength?: number;
+  text?: string;
+  visible: boolean;
+}
+
+export interface LabelTemplate {
+  id: string;
+  name: string;
+  widthMm: number;
+  heightMm: number;
+  gapMm: number;
+  offsetXMm?: number;
+  offsetYMm?: number;
+  dpi: 203 | 300;
+  direction: 0 | 1;
+  density: number;
+  speed: number;
+  elements: LabelElement[];
+}
+
+export interface PrinterConfig {
+  id: string;
+  name: string;
+  type: 'network' | 'windows';
+  language?: 'tspl' | 'zpl';
+  host?: string;
+  port?: number;
+  windowsPrinterName?: string;
+}
+
+export interface PrintJobState {
+  id: string;
+  status: 'running' | 'paused' | 'completed' | 'stopped' | 'error';
+  requested: number;
+  available: number;
+  printed: number;
+  lastCode?: string | null;
+  error?: string | null;
+}
+
+export const DEFAULT_LABEL_TEMPLATE: LabelTemplate = {
+  id: 'default-58x40-300',
+  name: 'Стандарт 58×40 мм (TSC 300 dpi)',
+  widthMm: 58,
+  heightMm: 40,
+  gapMm: 2,
+  dpi: 300,
+  direction: 1,
+  density: 10,
+  speed: 4,
+  elements: [
+    {
+      id: 'el-dm',
+      type: 'datamatrix',
+      label: 'DataMatrix (Честный ЗНАК)',
+      xMm: 3,
+      yMm: 4,
+      widthMm: 20,
+      heightMm: 20,
+      moduleSizeDots: 6,
+      gs1Mode: true,
+      visible: true
+    },
+    {
+      id: 'el-prod',
+      type: 'productName',
+      label: 'Наименование товара',
+      xMm: 25,
+      yMm: 5,
+      widthMm: 30,
+      heightMm: 10,
+      fontSizePt: 9,
+      bold: true,
+      visible: true
+    },
+    {
+      id: 'el-gtin',
+      type: 'gtin',
+      label: 'GTIN',
+      xMm: 25,
+      yMm: 16,
+      widthMm: 30,
+      heightMm: 5,
+      fontSizePt: 8,
+      bold: false,
+      visible: true
+    },
+    {
+      id: 'el-date',
+      type: 'productionDate',
+      label: 'Дата производства',
+      xMm: 25,
+      yMm: 22,
+      widthMm: 30,
+      heightMm: 5,
+      fontSizePt: 8,
+      bold: false,
+      visible: true
+    },
+    {
+      id: 'el-code',
+      type: 'codeText',
+      label: 'Текст кода (хвост)',
+      xMm: 3,
+      yMm: 28,
+      widthMm: 52,
+      heightMm: 8,
+      fontSizePt: 8,
+      tailLength: 10,
+      bold: false,
+      visible: true
+    }
+  ]
+};
 
 export interface Product {
   id: string;

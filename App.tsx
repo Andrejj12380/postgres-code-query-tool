@@ -10,13 +10,15 @@ import MaintenanceDashboard from './components/MaintenanceDashboard';
 import AggregationDashboard from './components/AggregationDashboard';
 import HelpTour from './components/HelpTour';
 import UpdateBanner from './components/UpdateBanner';
-import { ViewMode, DbConnection, Product, CodeField, AggregationFilterPreset } from './types';
+import { ViewMode, DbConnection, Product, CodeField, AggregationFilterPreset, LabelTemplate, PrinterConfig, DEFAULT_LABEL_TEMPLATE } from './types';
 
 const App: React.FC = () => {
   const [activeView, setActiveView] = useState<ViewMode>(ViewMode.DASHBOARD);
   const [connections, setConnections] = useState<DbConnection[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [fieldLabels, setFieldLabels] = useState<Record<string, string>>({});
+  const [labelTemplates, setLabelTemplates] = useState<LabelTemplate[]>([DEFAULT_LABEL_TEMPLATE]);
+  const [printers, setPrinters] = useState<PrinterConfig[]>([]);
   const [discoveredColumns, setDiscoveredColumns] = useState<CodeField[]>([]);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [aggregationPreset, setAggregationPreset] = useState<{ data: AggregationFilterPreset; version: number } | null>(null);
@@ -120,6 +122,8 @@ const App: React.FC = () => {
         }));
         setProducts(loadedProducts);
         setFieldLabels(json.fieldLabels || {});
+        setLabelTemplates(Array.isArray(json.labelTemplates) && json.labelTemplates.length > 0 ? json.labelTemplates : [DEFAULT_LABEL_TEMPLATE]);
+        setPrinters(Array.isArray(json.printers) ? json.printers : []);
         setIsInitialized(true);
       } catch (e) {
         if (cancelled) return;
@@ -148,7 +152,7 @@ const App: React.FC = () => {
         await fetch('/api/settings', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ connections, products, fieldLabels })
+          body: JSON.stringify({ connections, products, fieldLabels, labelTemplates, printers })
         });
       } catch (e) {
         console.warn('Cannot persist settings to server', e);
@@ -156,7 +160,7 @@ const App: React.FC = () => {
     };
 
     save();
-  }, [connections, products, fieldLabels, isInitialized]);
+  }, [connections, products, fieldLabels, labelTemplates, printers, isInitialized]);
 
   return (
     <div className="flex flex-col h-screen bg-gray-50 overflow-hidden">
@@ -189,7 +193,14 @@ const App: React.FC = () => {
             <ProductsManager products={products} setProducts={setProducts} />
           </div>
           <div style={{ display: activeView === ViewMode.PRINT ? 'block' : 'none' }}>
-            <PrintDashboard connections={connections} products={products} />
+            <PrintDashboard
+              connections={connections}
+              products={products}
+              labelTemplates={labelTemplates}
+              setLabelTemplates={setLabelTemplates}
+              printers={printers}
+              setPrinters={setPrinters}
+            />
           </div>
           <div style={{ display: activeView === ViewMode.FIELD_NAMES ? 'block' : 'none' }}>
             <FieldLabelsEditor

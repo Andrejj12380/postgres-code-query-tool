@@ -7,6 +7,15 @@ import fsSync from 'fs';
 import https from 'https';
 import path from 'path';
 import crypto from 'crypto';
+import {
+  buildLabelBuffer,
+  queryTscNetworkStatus,
+  sendToNetworkTsc,
+  NetworkPrinterSession,
+  PrinterNotReadyError,
+  listWindowsPrinters,
+  sendToWindowsRawPrinter
+} from './tscPrinter.js';
 
 
 // Override default pg type parsers to prevent timezone conversion on dates and timestamps
@@ -177,13 +186,13 @@ const SETTINGS_FILE = process.env.SETTINGS_FILE || (fsSync.existsSync(embeddedSe
 const DIST_PATH = isPkg ? path.join(__dirname, '..', 'dist') : path.resolve(process.cwd(), 'dist');
 const SETTINGS_TARGETS = [...new Set([embeddedSettings, defaultSettingsFile].filter(Boolean))];
 
-const DEFAULT_SETTINGS = Object.freeze({ connections: [], products: [], fieldLabels: {} });
-let settingsCache = { connections: [], products: [], fieldLabels: {} };
+const DEFAULT_SETTINGS = Object.freeze({ connections: [], products: [], fieldLabels: {}, labelTemplates: [], printers: [] });
+let settingsCache = { connections: [], products: [], fieldLabels: {}, labelTemplates: [], printers: [] };
 let settingsCacheLoaded = false;
 
 function normalizeSettings(data) {
   if (!data || typeof data !== 'object') {
-    return { connections: [], products: [] };
+    return { connections: [], products: [], fieldLabels: {}, labelTemplates: [], printers: [] };
   }
 
   const normalized = {
@@ -195,7 +204,9 @@ function normalizeSettings(data) {
           gtin: p.gtin || ''
         }))
       : [],
-    fieldLabels: (data.fieldLabels && typeof data.fieldLabels === 'object') ? data.fieldLabels : {}
+    fieldLabels: (data.fieldLabels && typeof data.fieldLabels === 'object') ? data.fieldLabels : {},
+    labelTemplates: Array.isArray(data.labelTemplates) ? data.labelTemplates : [],
+    printers: Array.isArray(data.printers) ? data.printers : []
   };
 
   return normalized;
@@ -398,7 +409,9 @@ function getCachedSettings() {
   return {
     connections: Array.isArray(settingsCache.connections) ? [...settingsCache.connections] : [],
     products: Array.isArray(settingsCache.products) ? [...settingsCache.products] : [],
-    fieldLabels: (settingsCache.fieldLabels && typeof settingsCache.fieldLabels === 'object') ? { ...settingsCache.fieldLabels } : {}
+    fieldLabels: (settingsCache.fieldLabels && typeof settingsCache.fieldLabels === 'object') ? { ...settingsCache.fieldLabels } : {},
+    labelTemplates: Array.isArray(settingsCache.labelTemplates) ? [...settingsCache.labelTemplates] : [],
+    printers: Array.isArray(settingsCache.printers) ? [...settingsCache.printers] : []
   };
 }
 
@@ -699,6 +712,323 @@ app.post('/api/print-search', async (req, res) => {
     console.error('[/api/print-search] Error:', err);
     res.status(500).send(err?.message || 'Print search error');
   }
+});
+
+// --- TSC Label Printing & Print Jobs ---
+const printJobs = new Map();
+
+async function dispatchToPrinter(printer, tsplBuffer, checkNetworkStatus = false) {
+  if (!printer || !printer.type) {
+    throw new Error('Не выбран принтер');
+  }
+  if (printer.type === 'network') {
+    if (!printer.host) throw new Error('Не указан IP-адрес сетевого принтера');
+    const port = Number(printer.port) || 9100;
+    if (checkNetworkStatus) {
+      const st = await queryTscNetworkStatus(printer.host, port, 1500, printer.language || 'tspl');
+      if (!st.ok) {
+        throw new Error(`Принтер не готов: ${st.message}`);
+      }
+    }
+    await sendToNetworkTsc(printer.host, port, tsplBuffer);
+  } else if (printer.type === 'windows') {
+    if (!printer.windowsPrinterName) throw new Error('Не выбран принтер Windows');
+    await sendToWindowsRawPrinter(printer.windowsPrinterName, tsplBuffer);
+  } else {
+    throw new Error(`Неизвестный тип принтера: ${printer.type}`);
+  }
+}
+
+app.get('/api/printers/windows', async (_, res) => {
+  try {
+    const printers = await listWindowsPrinters();
+    res.json({ printers });
+  } catch (err) {
+    console.error('[/api/printers/windows] Error:', err);
+    res.status(500).send(err?.message || 'Failed to list Windows printers');
+  }
+});
+
+app.post('/api/printers/test', async (req, res) => {
+  const { printer } = req.body;
+  if (!printer) return res.status(400).send('Missing printer');
+  try {
+    if (printer.type === 'network') {
+      if (!printer.host) return res.status(400).send('Укажите IP-адрес принтера');
+      const status = await queryTscNetworkStatus(printer.host, Number(printer.port) || 9100, 2500, printer.language || 'tspl');
+      return res.json(status);
+    }
+    if (printer.type === 'windows') {
+      const list = await listWindowsPrinters();
+      const found = list.includes(printer.windowsPrinterName);
+      return res.json({
+        ok: found,
+        message: found ? `Принтер "${printer.windowsPrinterName}" найден в Windows` : `Принтер "${printer.windowsPrinterName}" не найден`
+      });
+    }
+    return res.status(400).send('Неизвестный тип принтера');
+  } catch (err) {
+    res.status(500).send(err?.message || 'Printer check failed');
+  }
+});
+
+app.post('/api/print-jobs/test-label', async (req, res) => {
+  const { printer, template, bitmaps, sampleCode } = req.body;
+  if (!printer || !template) return res.status(400).send('Missing printer or template');
+  try {
+    const code = sampleCode || '0104607000001122215TestCode\u001D91EE11\u001D92dGVzdA==';
+    const labelBuf = buildLabelBuffer({ printer, template, code, bitmaps: Array.isArray(bitmaps) ? bitmaps : [] });
+    await dispatchToPrinter(printer, labelBuf, true);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('[/api/print-jobs/test-label] Error:', err);
+    res.status(500).send(err?.message || 'Test label print failed');
+  }
+});
+
+app.post('/api/print-jobs/reprint', async (req, res) => {
+  const { printer, template, bitmaps, code, connection, recordId, source } = req.body;
+  if (!printer || !template || !code) {
+    return res.status(400).send('Missing printer, template, or code');
+  }
+  let client;
+  try {
+    const labelBuf = buildLabelBuffer({
+      printer,
+      template,
+      code,
+      bitmaps: Array.isArray(bitmaps) ? bitmaps : []
+    });
+    await dispatchToPrinter(printer, labelBuf, true);
+
+    if (connection && recordId && source === 'printable_codes') {
+      client = await connectWithFallback(connection);
+      const cols = await getTableColumns(client, 'printable_codes');
+      const colSet = new Set(cols.map(c => c.name));
+      if (colSet.has('dtime_status')) {
+        await client.query(
+          'UPDATE printable_codes SET status = 1, dtime_status = NOW() WHERE id = $1;',
+          [recordId]
+        );
+      } else {
+        await client.query(
+          'UPDATE printable_codes SET status = 1 WHERE id = $1;',
+          [recordId]
+        );
+      }
+      await client.end();
+    }
+
+    res.json({ ok: true });
+  } catch (err) {
+    if (client) {
+      try { await client.end(); } catch {}
+    }
+    console.error('[/api/print-jobs/reprint] Error:', err);
+    res.status(500).send(err?.message || 'Reprint failed');
+  }
+});
+
+app.post('/api/print-jobs/start', async (req, res) => {
+  const { connection, selectedGtin, expirationDays, quantity, printer, template, bitmaps } = req.body;
+  const qty = Math.min(10000, Math.max(1, Number(quantity) || 0));
+  if (!connection || !printer || !template || qty <= 0) {
+    return res.status(400).send('Missing required print job parameters');
+  }
+
+  let client;
+  try {
+    client = await connectWithFallback(connection);
+    const cols = await getTableColumns(client, 'printable_codes');
+    const colSet = new Set(cols.map(c => c.name));
+    const hasDtimeStatus = colSet.has('dtime_status');
+
+    const params = [];
+    let where = 'status = 0';
+    if (selectedGtin && selectedGtin !== 'all') {
+      params.push(`%${selectedGtin}%`);
+      where += ` AND code LIKE $${params.length}`;
+    }
+    if (expirationDays && !isNaN(expirationDays) && Number(expirationDays) > 0) {
+      params.push(Number(expirationDays));
+      where += ` AND dtime_ins >= NOW() - ($${params.length} * INTERVAL '1 day')`;
+    }
+    params.push(qty);
+
+    const orderCol = colSet.has('id') ? 'ORDER BY id ASC' : '';
+    const selectRes = await client.query(
+      `SELECT id, code FROM printable_codes WHERE ${where} ${orderCol} LIMIT $${params.length};`,
+      params
+    );
+
+    const rows = selectRes.rows;
+    if (rows.length === 0) {
+      await client.end();
+      return res.status(404).send('Нет нераспечатанных кодов (статус 0) по выбранным фильтрам');
+    }
+
+    const jobId = crypto.randomUUID();
+    const job = {
+      id: jobId,
+      status: 'running',
+      requested: qty,
+      available: rows.length,
+      printed: 0,
+      lastCode: null,
+      error: null,
+      stopRequested: false
+    };
+    printJobs.set(jobId, job);
+
+    // Keep only last 20 jobs in memory
+    if (printJobs.size > 20) {
+      const oldestKey = printJobs.keys().next().value;
+      if (oldestKey && oldestKey !== jobId) printJobs.delete(oldestKey);
+    }
+
+    res.json({
+      id: job.id,
+      status: job.status,
+      requested: job.requested,
+      available: job.available,
+      printed: job.printed
+    });
+
+    // Run per-label print loop in background, keeping a single TCP session for network printers
+    (async () => {
+      let netSession = null;
+      try {
+        const waitUntilPrinterReady = async (initialMessage) => {
+          job.status = 'paused';
+          job.error = initialMessage;
+          while (!job.stopRequested) {
+            await new Promise(r => setTimeout(r, 750));
+            if (job.stopRequested) break;
+            const st = await netSession.queryStatus();
+            if (st.ok) {
+              job.status = 'running';
+              job.error = null;
+              return true;
+            }
+            job.error = `Принтер не готов: ${st.message}`;
+          }
+          job.status = 'stopped';
+          return false;
+        };
+
+        if (printer.type === 'network') {
+          netSession = new NetworkPrinterSession(printer.host, printer.port || 9100, printer.language || 'tspl');
+          await netSession.connect(5000);
+          try {
+            await netSession.checkReady();
+          } catch (readyErr) {
+            if (readyErr instanceof PrinterNotReadyError) {
+              const resumed = await waitUntilPrinterReady(readyErr.message);
+              if (!resumed) return;
+            } else {
+              throw readyErr;
+            }
+          }
+        }
+
+        let dbUpdateChain = Promise.resolve();
+        const queueDbUpdate = (rowId) => {
+          dbUpdateChain = dbUpdateChain.then(() => {
+            if (hasDtimeStatus) {
+              return client.query(
+                'UPDATE printable_codes SET status = 1, dtime_status = NOW() WHERE id = $1 AND status = 0;',
+                [rowId]
+              );
+            }
+            return client.query(
+              'UPDATE printable_codes SET status = 1 WHERE id = $1 AND status = 0;',
+              [rowId]
+            );
+          });
+        };
+
+        for (let idx = 0; idx < rows.length; idx++) {
+          const row = rows[idx];
+          if (job.stopRequested) {
+            job.status = 'stopped';
+            break;
+          }
+
+          const labelBuf = buildLabelBuffer({
+            printer,
+            template,
+            code: row.code,
+            bitmaps: Array.isArray(bitmaps) ? bitmaps : []
+          });
+
+          if (netSession) {
+            try {
+              await netSession.sendLabel(labelBuf, idx);
+            } catch (sendErr) {
+              if (sendErr instanceof PrinterNotReadyError) {
+                // Current label was already written to TCP stream before status check caught the pause/error.
+                queueDbUpdate(row.id);
+                job.printed += 1;
+                job.lastCode = row.code;
+
+                const resumed = await waitUntilPrinterReady(sendErr.message);
+                if (!resumed) break;
+                continue;
+              }
+              throw sendErr;
+            }
+          } else {
+            await dispatchToPrinter(printer, labelBuf, false);
+            await new Promise(r => setTimeout(r, 60));
+          }
+
+          queueDbUpdate(row.id);
+          job.printed += 1;
+          job.lastCode = row.code;
+        }
+
+        await dbUpdateChain;
+
+        if (job.status === 'running') {
+          job.status = 'completed';
+        }
+      } catch (loopErr) {
+        job.status = 'error';
+        job.error = loopErr instanceof Error ? loopErr.message : String(loopErr);
+        logToFile(`Print job ${jobId} failed after ${job.printed} labels: ${job.error}`);
+      } finally {
+        try { await netSession?.close(); } catch {}
+        try { await client.end(); } catch {}
+      }
+    })();
+  } catch (err) {
+    if (client) {
+      try { await client.end(); } catch {}
+    }
+    console.error('[/api/print-jobs/start] Error:', err);
+    res.status(500).send(err?.message || 'Failed to start print job');
+  }
+});
+
+app.get('/api/print-jobs/:id', (req, res) => {
+  const job = printJobs.get(req.params.id);
+  if (!job) return res.status(404).send('Print job not found');
+  res.json({
+    id: job.id,
+    status: job.status,
+    requested: job.requested,
+    available: job.available,
+    printed: job.printed,
+    lastCode: job.lastCode,
+    error: job.error
+  });
+});
+
+app.post('/api/print-jobs/:id/stop', (req, res) => {
+  const job = printJobs.get(req.params.id);
+  if (!job) return res.status(404).send('Print job not found');
+  job.stopRequested = true;
+  res.json({ ok: true });
 });
 
 app.post('/api/columns', async (req, res) => {

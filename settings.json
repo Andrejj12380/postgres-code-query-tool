@@ -23,7 +23,7 @@
     {
       "id": "bd2833d5-8da8-4d8d-b37a-4be447161a96",
       "name": "1",
-      "gtin": "04607061494715"
+      "gtin": "04607001417026"
     },
     {
       "id": "7d80090c-c481-47c0-bd20-978f9eb7bc08",
@@ -31,5 +31,179 @@
       "gtin": "04605543012044"
     }
   ],
-  "fieldLabels": {}
+  "fieldLabels": {},
+  "labelTemplates": [
+    {
+      "id": "default-58x40-300",
+      "name": "20*20",
+      "widthMm": 20,
+      "heightMm": 20,
+      "gapMm": 2,
+      "dpi": 300,
+      "direction": 1,
+      "density": 8,
+      "speed": 4,
+      "elements": [
+        {
+          "id": "el-dm",
+          "type": "datamatrix",
+          "label": "DataMatrix (Честный ЗНАК)",
+          "xMm": 4,
+          "yMm": 3.5,
+          "widthMm": 14,
+          "heightMm": 14,
+          "moduleSizeDots": 4,
+          "gs1Mode": true,
+          "visible": true
+        },
+        {
+          "id": "el-prod",
+          "type": "productName",
+          "label": "Наименование товара",
+          "xMm": 1,
+          "yMm": 5,
+          "widthMm": 30,
+          "heightMm": 10,
+          "fontSizePt": 9,
+          "bold": true,
+          "visible": false
+        },
+        {
+          "id": "el-gtin",
+          "type": "gtin",
+          "label": "GTIN",
+          "xMm": 1.5,
+          "yMm": 16,
+          "widthMm": 30,
+          "heightMm": 5,
+          "fontSizePt": 4,
+          "bold": true,
+          "visible": true
+        },
+        {
+          "id": "el-date",
+          "type": "productionDate",
+          "label": "Дата производства",
+          "xMm": 2,
+          "yMm": 17.5,
+          "widthMm": 30,
+          "heightMm": 5,
+          "fontSizePt": 4,
+          "bold": true,
+          "visible": true
+        },
+        {
+          "id": "el-code",
+          "type": "codeText",
+          "label": "Текст кода (хвост)",
+          "xMm": 1,
+          "yMm": 19,
+          "widthMm": 52,
+          "heightMm": 8,
+          "fontSizePt": 5,
+          "bold": true,
+          "visible": true,
+          "tailLength": 15
+        },
+        {
+          "id": "custom-1797244576561",
+          "type": "customText",
+          "label": "Произвольный текст",
+          "xMm": 3,
+          "yMm": 34,
+          "widthMm": 50,
+          "heightMm": 5,
+          "fontSizePt": 8,
+          "bold": false,
+          "text": "Сделано в России",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "5384bfe8-2b54-40f0-9515-d4466bebf1e1",
+      "name": "Новый макет (2)",
+      "widthMm": 100,
+      "heightMm": 50,
+      "gapMm": 2,
+      "dpi": 300,
+      "direction": 1,
+      "density": 10,
+      "speed": 10,
+      "elements": [
+        {
+          "id": "el-dm-1797252365287",
+          "type": "datamatrix",
+          "label": "DataMatrix (Честный ЗНАК)",
+          "xMm": 19.5,
+          "yMm": 4,
+          "widthMm": 26,
+          "heightMm": 26.5,
+          "moduleSizeDots": 4,
+          "gs1Mode": true,
+          "visible": true
+        },
+        {
+          "id": "el-prod-1797252365287",
+          "type": "productName",
+          "label": "Наименование товара",
+          "xMm": 65,
+          "yMm": 5,
+          "widthMm": 30,
+          "heightMm": 10,
+          "fontSizePt": 9,
+          "bold": true,
+          "visible": true
+        },
+        {
+          "id": "el-gtin-1797252365287",
+          "type": "gtin",
+          "label": "GTIN",
+          "xMm": 60,
+          "yMm": 16,
+          "widthMm": 30,
+          "heightMm": 7,
+          "fontSizePt": 7,
+          "bold": false,
+          "visible": true
+        },
+        {
+          "id": "el-date-1797252365287",
+          "type": "productionDate",
+          "label": "Дата производства",
+          "xMm": 59.5,
+          "yMm": 22,
+          "widthMm": 30,
+          "heightMm": 5,
+          "fontSizePt": 8,
+          "bold": false,
+          "visible": true
+        },
+        {
+          "id": "el-code-1797252365287",
+          "type": "codeText",
+          "label": "Текст кода (хвост)",
+          "xMm": 60.5,
+          "yMm": 28,
+          "widthMm": 52,
+          "heightMm": 8,
+          "fontSizePt": 8,
+          "tailLength": 10,
+          "bold": false,
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "printers": [
+    {
+      "id": "5a4aa504-09cf-43ef-86ce-e35add7600b0",
+      "name": "TE310",
+      "type": "network",
+      "language": "zpl",
+      "host": "192.168.254.5",
+      "port": 9100,
+      "windowsPrinterName": ""
+    }
+  ]
 }

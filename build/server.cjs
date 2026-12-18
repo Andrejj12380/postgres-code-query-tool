@@ -1295,14 +1295,14 @@ var require_node = __commonJS({
           }
           break;
         case "FILE":
-          var fs2 = require("fs");
-          stream2 = new fs2.SyncWriteStream(fd2, { autoClose: false });
+          var fs3 = require("fs");
+          stream2 = new fs3.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
         case "TCP":
-          var net = require("net");
-          stream2 = new net.Socket({
+          var net2 = require("net");
+          stream2 = new net2.Socket({
             fd: fd2,
             readable: false,
             writable: true
@@ -14117,11 +14117,11 @@ var require_mime_types = __commonJS({
       }
       return exts[0];
     }
-    function lookup(path2) {
-      if (!path2 || typeof path2 !== "string") {
+    function lookup(path3) {
+      if (!path3 || typeof path3 !== "string") {
         return false;
       }
-      var extension2 = extname("x." + path2).toLowerCase().substr(1);
+      var extension2 = extname("x." + path3).toLowerCase().substr(1);
       if (!extension2) {
         return false;
       }
@@ -17584,14 +17584,14 @@ var require_node2 = __commonJS({
           }
           break;
         case "FILE":
-          var fs2 = require("fs");
-          stream2 = new fs2.SyncWriteStream(fd2, { autoClose: false });
+          var fs3 = require("fs");
+          stream2 = new fs3.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
         case "TCP":
-          var net = require("net");
-          stream2 = new net.Socket({
+          var net2 = require("net");
+          stream2 = new net2.Socket({
             fd: fd2,
             readable: false,
             writable: true
@@ -18307,14 +18307,14 @@ var require_node3 = __commonJS({
           }
           break;
         case "FILE":
-          var fs2 = require("fs");
-          stream2 = new fs2.SyncWriteStream(fd2, { autoClose: false });
+          var fs3 = require("fs");
+          stream2 = new fs3.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
         case "TCP":
-          var net = require("net");
-          stream2 = new net.Socket({
+          var net2 = require("net");
+          stream2 = new net2.Socket({
             fd: fd2,
             readable: false,
             writable: true
@@ -18396,7 +18396,7 @@ var require_path_to_regexp = __commonJS({
   "node_modules/path-to-regexp/index.js"(exports, module2) {
     module2.exports = pathToRegexp;
     var MATCHING_GROUP_REGEXP = /\\.|\((?:\?<(.*?)>)?(?!\?)/g;
-    function pathToRegexp(path2, keys, options) {
+    function pathToRegexp(path3, keys, options) {
       options = options || {};
       keys = keys || [];
       var strict = options.strict;
@@ -18410,8 +18410,8 @@ var require_path_to_regexp = __commonJS({
       var pos = 0;
       var backtrack = "";
       var m;
-      if (path2 instanceof RegExp) {
-        while (m = MATCHING_GROUP_REGEXP.exec(path2.source)) {
+      if (path3 instanceof RegExp) {
+        while (m = MATCHING_GROUP_REGEXP.exec(path3.source)) {
           if (m[0][0] === "\\")
             continue;
           keys.push({
@@ -18420,18 +18420,18 @@ var require_path_to_regexp = __commonJS({
             offset: m.index
           });
         }
-        return path2;
+        return path3;
       }
-      if (Array.isArray(path2)) {
-        path2 = path2.map(function(value) {
+      if (Array.isArray(path3)) {
+        path3 = path3.map(function(value) {
           return pathToRegexp(value, keys, options).source;
         });
-        return new RegExp(path2.join("|"), flags);
+        return new RegExp(path3.join("|"), flags);
       }
-      if (typeof path2 !== "string") {
+      if (typeof path3 !== "string") {
         throw new TypeError("path must be a string, array of strings, or regular expression");
       }
-      path2 = path2.replace(
+      path3 = path3.replace(
         /\\.|(\/)?(\.)?:(\w+)(\(.*?\))?(\*)?(\?)?|[.*]|\/\(/g,
         function(match, slash, format, key, capture, star, optional, offset) {
           if (match[0] === "\\") {
@@ -18448,7 +18448,7 @@ var require_path_to_regexp = __commonJS({
           if (slash || format) {
             backtrack = "";
           } else {
-            backtrack += path2.slice(pos, offset);
+            backtrack += path3.slice(pos, offset);
           }
           pos = offset + match.length;
           if (match === "*") {
@@ -18476,7 +18476,7 @@ var require_path_to_regexp = __commonJS({
           return result;
         }
       );
-      while (m = MATCHING_GROUP_REGEXP.exec(path2)) {
+      while (m = MATCHING_GROUP_REGEXP.exec(path3)) {
         if (m[0][0] === "\\")
           continue;
         if (keysOffset + i === keys.length || keys[keysOffset + i].offset > m.index) {
@@ -18489,13 +18489,13 @@ var require_path_to_regexp = __commonJS({
         }
         i++;
       }
-      path2 += strict ? "" : path2[path2.length - 1] === "/" ? "?" : "/?";
+      path3 += strict ? "" : path3[path3.length - 1] === "/" ? "?" : "/?";
       if (end) {
-        path2 += "$";
-      } else if (path2[path2.length - 1] !== "/") {
-        path2 += lookahead ? "(?=/|$)" : "(?:/|$)";
+        path3 += "$";
+      } else if (path3[path3.length - 1] !== "/") {
+        path3 += lookahead ? "(?=/|$)" : "(?:/|$)";
       }
-      return new RegExp("^" + path2, flags);
+      return new RegExp("^" + path3, flags);
     }
   }
 });
@@ -18508,19 +18508,19 @@ var require_layer = __commonJS({
     var debug = require_src3()("express:router:layer");
     var hasOwnProperty = Object.prototype.hasOwnProperty;
     module2.exports = Layer;
-    function Layer(path2, options, fn) {
+    function Layer(path3, options, fn) {
       if (!(this instanceof Layer)) {
-        return new Layer(path2, options, fn);
+        return new Layer(path3, options, fn);
       }
-      debug("new %o", path2);
+      debug("new %o", path3);
       var opts = options || {};
       this.handle = fn;
       this.name = fn.name || "<anonymous>";
       this.params = void 0;
       this.path = void 0;
-      this.regexp = pathRegexp(path2, this.keys = [], opts);
-      this.regexp.fast_star = path2 === "*";
-      this.regexp.fast_slash = path2 === "/" && opts.end === false;
+      this.regexp = pathRegexp(path3, this.keys = [], opts);
+      this.regexp.fast_star = path3 === "*";
+      this.regexp.fast_slash = path3 === "/" && opts.end === false;
     }
     Layer.prototype.handle_error = function handle_error(error, req, res, next) {
       var fn = this.handle;
@@ -18544,20 +18544,20 @@ var require_layer = __commonJS({
         next(err);
       }
     };
-    Layer.prototype.match = function match(path2) {
+    Layer.prototype.match = function match(path3) {
       var match2;
-      if (path2 != null) {
+      if (path3 != null) {
         if (this.regexp.fast_slash) {
           this.params = {};
           this.path = "";
           return true;
         }
         if (this.regexp.fast_star) {
-          this.params = { "0": decode_param(path2) };
-          this.path = path2;
+          this.params = { "0": decode_param(path3) };
+          this.path = path3;
           return true;
         }
-        match2 = this.regexp.exec(path2);
+        match2 = this.regexp.exec(path3);
       }
       if (!match2) {
         this.params = void 0;
@@ -18650,10 +18650,10 @@ var require_route = __commonJS({
     var slice = Array.prototype.slice;
     var toString = Object.prototype.toString;
     module2.exports = Route;
-    function Route(path2) {
-      this.path = path2;
+    function Route(path3) {
+      this.path = path3;
       this.stack = [];
-      debug("new %o", path2);
+      debug("new %o", path3);
       this.methods = {};
     }
     Route.prototype._handles_method = function _handles_method(method) {
@@ -18866,8 +18866,8 @@ var require_router = __commonJS({
         if (++sync > 100) {
           return setImmediate(next, err);
         }
-        var path2 = getPathname(req);
-        if (path2 == null) {
+        var path3 = getPathname(req);
+        if (path3 == null) {
           return done(layerError);
         }
         var layer;
@@ -18875,7 +18875,7 @@ var require_router = __commonJS({
         var route;
         while (match !== true && idx < stack.length) {
           layer = stack[idx++];
-          match = matchLayer(layer, path2);
+          match = matchLayer(layer, path3);
           route = layer.route;
           if (typeof match !== "boolean") {
             layerError = layerError || match;
@@ -18913,18 +18913,18 @@ var require_router = __commonJS({
           } else if (route) {
             layer.handle_request(req, res, next);
           } else {
-            trim_prefix(layer, layerError, layerPath, path2);
+            trim_prefix(layer, layerError, layerPath, path3);
           }
           sync = 0;
         });
       }
-      function trim_prefix(layer, layerError, layerPath, path2) {
+      function trim_prefix(layer, layerError, layerPath, path3) {
         if (layerPath.length !== 0) {
-          if (layerPath !== path2.slice(0, layerPath.length)) {
+          if (layerPath !== path3.slice(0, layerPath.length)) {
             next(layerError);
             return;
           }
-          var c = path2[layerPath.length];
+          var c = path3[layerPath.length];
           if (c && c !== "/" && c !== ".")
             return next(layerError);
           debug("trim prefix (%s) from url %s", layerPath, req.url);
@@ -19004,7 +19004,7 @@ var require_router = __commonJS({
     };
     proto.use = function use(fn) {
       var offset = 0;
-      var path2 = "/";
+      var path3 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -19012,7 +19012,7 @@ var require_router = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path2 = fn;
+          path3 = fn;
         }
       }
       var callbacks = flatten(slice.call(arguments, offset));
@@ -19024,8 +19024,8 @@ var require_router = __commonJS({
         if (typeof fn !== "function") {
           throw new TypeError("Router.use() requires a middleware function but got a " + gettype(fn));
         }
-        debug("use %o %s", path2, fn.name || "<anonymous>");
-        var layer = new Layer(path2, {
+        debug("use %o %s", path3, fn.name || "<anonymous>");
+        var layer = new Layer(path3, {
           sensitive: this.caseSensitive,
           strict: false,
           end: false
@@ -19035,9 +19035,9 @@ var require_router = __commonJS({
       }
       return this;
     };
-    proto.route = function route(path2) {
-      var route2 = new Route(path2);
-      var layer = new Layer(path2, {
+    proto.route = function route(path3) {
+      var route2 = new Route(path3);
+      var layer = new Layer(path3, {
         sensitive: this.caseSensitive,
         strict: this.strict,
         end: true
@@ -19047,8 +19047,8 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      proto[method] = function(path2) {
-        var route = this.route(path2);
+      proto[method] = function(path3) {
+        var route = this.route(path3);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
@@ -19084,9 +19084,9 @@ var require_router = __commonJS({
       }
       return toString.call(obj).replace(objectRegExp, "$1");
     }
-    function matchLayer(layer, path2) {
+    function matchLayer(layer, path3) {
       try {
-        return layer.match(path2);
+        return layer.match(path3);
       } catch (err) {
         return err;
       }
@@ -19205,13 +19205,13 @@ var require_view = __commonJS({
   "node_modules/express/lib/view.js"(exports, module2) {
     "use strict";
     var debug = require_src3()("express:view");
-    var path2 = require("path");
-    var fs2 = require("fs");
-    var dirname = path2.dirname;
-    var basename = path2.basename;
-    var extname = path2.extname;
-    var join = path2.join;
-    var resolve = path2.resolve;
+    var path3 = require("path");
+    var fs3 = require("fs");
+    var dirname = path3.dirname;
+    var basename = path3.basename;
+    var extname = path3.extname;
+    var join = path3.join;
+    var resolve = path3.resolve;
     module2.exports = View;
     function View(name, options) {
       var opts = options || {};
@@ -19240,17 +19240,17 @@ var require_view = __commonJS({
       this.path = this.lookup(fileName);
     }
     View.prototype.lookup = function lookup(name) {
-      var path3;
+      var path4;
       var roots = [].concat(this.root);
       debug('lookup "%s"', name);
-      for (var i = 0; i < roots.length && !path3; i++) {
+      for (var i = 0; i < roots.length && !path4; i++) {
         var root = roots[i];
         var loc = resolve(root, name);
         var dir = dirname(loc);
         var file = basename(loc);
-        path3 = this.resolve(dir, file);
+        path4 = this.resolve(dir, file);
       }
-      return path3;
+      return path4;
     };
     View.prototype.render = function render(options, callback) {
       debug('render "%s"', this.path);
@@ -19258,21 +19258,21 @@ var require_view = __commonJS({
     };
     View.prototype.resolve = function resolve2(dir, file) {
       var ext = this.ext;
-      var path3 = join(dir, file);
-      var stat = tryStat(path3);
+      var path4 = join(dir, file);
+      var stat = tryStat(path4);
       if (stat && stat.isFile()) {
-        return path3;
+        return path4;
       }
-      path3 = join(dir, basename(file, ext), "index" + ext);
-      stat = tryStat(path3);
+      path4 = join(dir, basename(file, ext), "index" + ext);
+      stat = tryStat(path4);
       if (stat && stat.isFile()) {
-        return path3;
+        return path4;
       }
     };
-    function tryStat(path3) {
-      debug('stat "%s"', path3);
+    function tryStat(path4) {
+      debug('stat "%s"', path4);
       try {
-        return fs2.statSync(path3);
+        return fs3.statSync(path4);
       } catch (e) {
         return void 0;
       }
@@ -19887,14 +19887,14 @@ var require_node4 = __commonJS({
           }
           break;
         case "FILE":
-          var fs2 = require("fs");
-          stream2 = new fs2.SyncWriteStream(fd2, { autoClose: false });
+          var fs3 = require("fs");
+          stream2 = new fs3.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
         case "TCP":
-          var net = require("net");
-          stream2 = new net.Socket({
+          var net2 = require("net");
+          stream2 = new net2.Socket({
             fd: fd2,
             readable: false,
             writable: true
@@ -19940,14 +19940,14 @@ var require_etag = __commonJS({
   "node_modules/etag/index.js"(exports, module2) {
     "use strict";
     module2.exports = etag;
-    var crypto2 = require("crypto");
+    var crypto3 = require("crypto");
     var Stats = require("fs").Stats;
     var toString = Object.prototype.toString;
     function entitytag(entity) {
       if (entity.length === 0) {
         return '"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"';
       }
-      var hash = crypto2.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
+      var hash = crypto3.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
       var len = typeof entity === "string" ? Buffer.byteLength(entity, "utf8") : entity.length;
       return '"' + len.toString(16) + "-" + hash + '"';
     }
@@ -20060,8 +20060,8 @@ var require_types = __commonJS({
 // node_modules/mime/mime.js
 var require_mime = __commonJS({
   "node_modules/mime/mime.js"(exports, module2) {
-    var path2 = require("path");
-    var fs2 = require("fs");
+    var path3 = require("path");
+    var fs3 = require("fs");
     function Mime() {
       this.types = /* @__PURE__ */ Object.create(null);
       this.extensions = /* @__PURE__ */ Object.create(null);
@@ -20082,7 +20082,7 @@ var require_mime = __commonJS({
     };
     Mime.prototype.load = function(file) {
       this._loading = file;
-      var map = {}, content = fs2.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
+      var map = {}, content = fs3.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
       lines.forEach(function(line) {
         var fields = line.replace(/\s*#.*|^\s*|\s*$/g, "").split(/\s+/);
         map[fields.shift()] = fields;
@@ -20090,8 +20090,8 @@ var require_mime = __commonJS({
       this.define(map);
       this._loading = null;
     };
-    Mime.prototype.lookup = function(path3, fallback) {
-      var ext = path3.replace(/^.*[\.\/\\]/, "").toLowerCase();
+    Mime.prototype.lookup = function(path4, fallback) {
+      var ext = path4.replace(/^.*[\.\/\\]/, "").toLowerCase();
       return this.types[ext] || fallback || this.default_type;
     };
     Mime.prototype.extension = function(mimeType) {
@@ -20320,33 +20320,33 @@ var require_send = __commonJS({
     var escapeHtml = require_escape_html();
     var etag = require_etag();
     var fresh = require_fresh();
-    var fs2 = require("fs");
+    var fs3 = require("fs");
     var mime = require_mime();
     var ms = require_ms5();
     var onFinished = require_on_finished();
     var parseRange = require_range_parser();
-    var path2 = require("path");
+    var path3 = require("path");
     var statuses = require_statuses();
     var Stream = require("stream");
     var util = require("util");
-    var extname = path2.extname;
-    var join = path2.join;
-    var normalize = path2.normalize;
-    var resolve = path2.resolve;
-    var sep = path2.sep;
+    var extname = path3.extname;
+    var join = path3.join;
+    var normalize = path3.normalize;
+    var resolve = path3.resolve;
+    var sep = path3.sep;
     var BYTES_RANGE_REGEXP = /^ *bytes=/;
     var MAX_MAXAGE = 60 * 60 * 24 * 365 * 1e3;
     var UP_PATH_REGEXP = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
     module2.exports = send;
     module2.exports.mime = mime;
-    function send(req, path3, options) {
-      return new SendStream(req, path3, options);
+    function send(req, path4, options) {
+      return new SendStream(req, path4, options);
     }
-    function SendStream(req, path3, options) {
+    function SendStream(req, path4, options) {
       Stream.call(this);
       var opts = options || {};
       this.options = opts;
-      this.path = path3;
+      this.path = path4;
       this.req = req;
       this._acceptRanges = opts.acceptRanges !== void 0 ? Boolean(opts.acceptRanges) : true;
       this._cacheControl = opts.cacheControl !== void 0 ? Boolean(opts.cacheControl) : true;
@@ -20392,8 +20392,8 @@ var require_send = __commonJS({
       this._index = index2;
       return this;
     }, "send.index: pass index as option");
-    SendStream.prototype.root = function root(path3) {
-      this._root = resolve(String(path3));
+    SendStream.prototype.root = function root(path4) {
+      this._root = resolve(String(path4));
       debug("root %s", this._root);
       return this;
     };
@@ -20506,10 +20506,10 @@ var require_send = __commonJS({
       var lastModified = this.res.getHeader("Last-Modified");
       return parseHttpDate(lastModified) <= parseHttpDate(ifRange);
     };
-    SendStream.prototype.redirect = function redirect(path3) {
+    SendStream.prototype.redirect = function redirect(path4) {
       var res = this.res;
       if (hasListeners(this, "directory")) {
-        this.emit("directory", res, path3);
+        this.emit("directory", res, path4);
         return;
       }
       if (this.hasTrailingSlash()) {
@@ -20529,42 +20529,42 @@ var require_send = __commonJS({
     SendStream.prototype.pipe = function pipe(res) {
       var root = this._root;
       this.res = res;
-      var path3 = decode(this.path);
-      if (path3 === -1) {
+      var path4 = decode(this.path);
+      if (path4 === -1) {
         this.error(400);
         return res;
       }
-      if (~path3.indexOf("\0")) {
+      if (~path4.indexOf("\0")) {
         this.error(400);
         return res;
       }
       var parts;
       if (root !== null) {
-        if (path3) {
-          path3 = normalize("." + sep + path3);
+        if (path4) {
+          path4 = normalize("." + sep + path4);
         }
-        if (UP_PATH_REGEXP.test(path3)) {
-          debug('malicious path "%s"', path3);
+        if (UP_PATH_REGEXP.test(path4)) {
+          debug('malicious path "%s"', path4);
           this.error(403);
           return res;
         }
-        parts = path3.split(sep);
-        path3 = normalize(join(root, path3));
+        parts = path4.split(sep);
+        path4 = normalize(join(root, path4));
       } else {
-        if (UP_PATH_REGEXP.test(path3)) {
-          debug('malicious path "%s"', path3);
+        if (UP_PATH_REGEXP.test(path4)) {
+          debug('malicious path "%s"', path4);
           this.error(403);
           return res;
         }
-        parts = normalize(path3).split(sep);
-        path3 = resolve(path3);
+        parts = normalize(path4).split(sep);
+        path4 = resolve(path4);
       }
       if (containsDotFile(parts)) {
         var access = this._dotfiles;
         if (access === void 0) {
           access = parts[parts.length - 1][0] === "." ? this._hidden ? "allow" : "ignore" : "allow";
         }
-        debug('%s dotfile "%s"', access, path3);
+        debug('%s dotfile "%s"', access, path4);
         switch (access) {
           case "allow":
             break;
@@ -20578,13 +20578,13 @@ var require_send = __commonJS({
         }
       }
       if (this._index.length && this.hasTrailingSlash()) {
-        this.sendIndex(path3);
+        this.sendIndex(path4);
         return res;
       }
-      this.sendFile(path3);
+      this.sendFile(path4);
       return res;
     };
-    SendStream.prototype.send = function send2(path3, stat) {
+    SendStream.prototype.send = function send2(path4, stat) {
       var len = stat.size;
       var options = this.options;
       var opts = {};
@@ -20596,9 +20596,9 @@ var require_send = __commonJS({
         this.headersAlreadySent();
         return;
       }
-      debug('pipe "%s"', path3);
-      this.setHeader(path3, stat);
-      this.type(path3);
+      debug('pipe "%s"', path4);
+      this.setHeader(path4, stat);
+      this.type(path4);
       if (this.isConditionalGET()) {
         if (this.isPreconditionFailure()) {
           this.error(412);
@@ -20648,30 +20648,30 @@ var require_send = __commonJS({
         res.end();
         return;
       }
-      this.stream(path3, opts);
+      this.stream(path4, opts);
     };
-    SendStream.prototype.sendFile = function sendFile(path3) {
+    SendStream.prototype.sendFile = function sendFile(path4) {
       var i = 0;
       var self = this;
-      debug('stat "%s"', path3);
-      fs2.stat(path3, function onstat(err, stat) {
-        if (err && err.code === "ENOENT" && !extname(path3) && path3[path3.length - 1] !== sep) {
+      debug('stat "%s"', path4);
+      fs3.stat(path4, function onstat(err, stat) {
+        if (err && err.code === "ENOENT" && !extname(path4) && path4[path4.length - 1] !== sep) {
           return next(err);
         }
         if (err)
           return self.onStatError(err);
         if (stat.isDirectory())
-          return self.redirect(path3);
-        self.emit("file", path3, stat);
-        self.send(path3, stat);
+          return self.redirect(path4);
+        self.emit("file", path4, stat);
+        self.send(path4, stat);
       });
       function next(err) {
         if (self._extensions.length <= i) {
           return err ? self.onStatError(err) : self.error(404);
         }
-        var p = path3 + "." + self._extensions[i++];
+        var p = path4 + "." + self._extensions[i++];
         debug('stat "%s"', p);
-        fs2.stat(p, function(err2, stat) {
+        fs3.stat(p, function(err2, stat) {
           if (err2)
             return next(err2);
           if (stat.isDirectory())
@@ -20681,7 +20681,7 @@ var require_send = __commonJS({
         });
       }
     };
-    SendStream.prototype.sendIndex = function sendIndex(path3) {
+    SendStream.prototype.sendIndex = function sendIndex(path4) {
       var i = -1;
       var self = this;
       function next(err) {
@@ -20690,9 +20690,9 @@ var require_send = __commonJS({
             return self.onStatError(err);
           return self.error(404);
         }
-        var p = join(path3, self._index[i]);
+        var p = join(path4, self._index[i]);
         debug('stat "%s"', p);
-        fs2.stat(p, function(err2, stat) {
+        fs3.stat(p, function(err2, stat) {
           if (err2)
             return next(err2);
           if (stat.isDirectory())
@@ -20703,10 +20703,10 @@ var require_send = __commonJS({
       }
       next();
     };
-    SendStream.prototype.stream = function stream(path3, options) {
+    SendStream.prototype.stream = function stream(path4, options) {
       var self = this;
       var res = this.res;
-      var stream2 = fs2.createReadStream(path3, options);
+      var stream2 = fs3.createReadStream(path4, options);
       this.emit("stream", stream2);
       stream2.pipe(res);
       function cleanup() {
@@ -20721,11 +20721,11 @@ var require_send = __commonJS({
         self.emit("end");
       });
     };
-    SendStream.prototype.type = function type(path3) {
+    SendStream.prototype.type = function type(path4) {
       var res = this.res;
       if (res.getHeader("Content-Type"))
         return;
-      var type2 = mime.lookup(path3);
+      var type2 = mime.lookup(path4);
       if (!type2) {
         debug("no content-type");
         return;
@@ -20734,9 +20734,9 @@ var require_send = __commonJS({
       debug("content-type %s", type2);
       res.setHeader("Content-Type", type2 + (charset ? "; charset=" + charset : ""));
     };
-    SendStream.prototype.setHeader = function setHeader(path3, stat) {
+    SendStream.prototype.setHeader = function setHeader(path4, stat) {
       var res = this.res;
-      this.emit("headers", res, path3, stat);
+      this.emit("headers", res, path4, stat);
       if (this._acceptRanges && !res.getHeader("Accept-Ranges")) {
         debug("accept ranges");
         res.setHeader("Accept-Ranges", "bytes");
@@ -20795,9 +20795,9 @@ var require_send = __commonJS({
       }
       return err instanceof Error ? createError(status, err, { expose: false }) : createError(status, err);
     }
-    function decode(path3) {
+    function decode(path4) {
       try {
-        return decodeURIComponent(path3);
+        return decodeURIComponent(path4);
       } catch (err) {
         return -1;
       }
@@ -21709,12 +21709,12 @@ var require_utils2 = __commonJS({
     var querystring = require("querystring");
     exports.etag = createETagGenerator({ weak: false });
     exports.wetag = createETagGenerator({ weak: true });
-    exports.isAbsolute = function(path2) {
-      if ("/" === path2[0])
+    exports.isAbsolute = function(path3) {
+      if ("/" === path3[0])
         return true;
-      if (":" === path2[1] && ("\\" === path2[2] || "/" === path2[2]))
+      if (":" === path3[1] && ("\\" === path3[2] || "/" === path3[2]))
         return true;
-      if ("\\\\" === path2.substring(0, 2))
+      if ("\\\\" === path3.substring(0, 2))
         return true;
     };
     exports.flatten = deprecate.function(
@@ -21927,7 +21927,7 @@ var require_application = __commonJS({
     };
     app2.use = function use(fn) {
       var offset = 0;
-      var path2 = "/";
+      var path3 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -21935,7 +21935,7 @@ var require_application = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path2 = fn;
+          path3 = fn;
         }
       }
       var fns = flatten(slice.call(arguments, offset));
@@ -21946,12 +21946,12 @@ var require_application = __commonJS({
       var router = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router.use(path2, fn2);
+          return router.use(path3, fn2);
         }
-        debug(".use app under %s", path2);
-        fn2.mountpath = path2;
+        debug(".use app under %s", path3);
+        fn2.mountpath = path3;
         fn2.parent = this;
-        router.use(path2, function mounted_app(req, res, next) {
+        router.use(path3, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -21963,9 +21963,9 @@ var require_application = __commonJS({
       }, this);
       return this;
     };
-    app2.route = function route(path2) {
+    app2.route = function route(path3) {
       this.lazyrouter();
-      return this._router.route(path2);
+      return this._router.route(path3);
     };
     app2.engine = function engine(ext, fn) {
       if (typeof fn !== "function") {
@@ -22016,7 +22016,7 @@ var require_application = __commonJS({
       }
       return this;
     };
-    app2.path = function path2() {
+    app2.path = function path3() {
       return this.parent ? this.parent.path() + this.mountpath : "";
     };
     app2.enabled = function enabled(setting) {
@@ -22032,19 +22032,19 @@ var require_application = __commonJS({
       return this.set(setting, false);
     };
     methods.forEach(function(method) {
-      app2[method] = function(path2) {
+      app2[method] = function(path3) {
         if (method === "get" && arguments.length === 1) {
-          return this.set(path2);
+          return this.set(path3);
         }
         this.lazyrouter();
-        var route = this._router.route(path2);
+        var route = this._router.route(path3);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
     });
-    app2.all = function all(path2) {
+    app2.all = function all(path3) {
       this.lazyrouter();
-      var route = this._router.route(path2);
+      var route = this._router.route(path3);
       var args = slice.call(arguments, 1);
       for (var i = 0; i < methods.length; i++) {
         route[methods[i]].apply(route, args);
@@ -22816,7 +22816,7 @@ var require_request = __commonJS({
       var subdomains2 = !isIP(hostname) ? hostname.split(".").reverse() : [hostname];
       return subdomains2.slice(offset);
     });
-    defineGetter(req, "path", function path2() {
+    defineGetter(req, "path", function path3() {
       return parse(this).pathname;
     });
     defineGetter(req, "hostname", function hostname() {
@@ -22870,13 +22870,13 @@ var require_request = __commonJS({
 // node_modules/cookie-signature/index.js
 var require_cookie_signature = __commonJS({
   "node_modules/cookie-signature/index.js"(exports) {
-    var crypto2 = require("crypto");
+    var crypto3 = require("crypto");
     exports.sign = function(val, secret) {
       if ("string" !== typeof val)
         throw new TypeError("Cookie value must be provided as a string.");
       if (null == secret)
         throw new TypeError("Secret key must be provided.");
-      return val + "." + crypto2.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
+      return val + "." + crypto3.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
     };
     exports.unsign = function(val, secret) {
       if ("string" !== typeof val)
@@ -22887,7 +22887,7 @@ var require_cookie_signature = __commonJS({
       return sha1(mac) == sha1(val) ? str : false;
     };
     function sha1(str) {
-      return crypto2.createHash("sha1").update(str).digest("hex");
+      return crypto3.createHash("sha1").update(str).digest("hex");
     }
   }
 });
@@ -23149,7 +23149,7 @@ var require_response = __commonJS({
     var http = require("http");
     var isAbsolute = require_utils2().isAbsolute;
     var onFinished = require_on_finished();
-    var path2 = require("path");
+    var path3 = require("path");
     var statuses = require_statuses();
     var merge = require_utils_merge();
     var sign = require_cookie_signature().sign;
@@ -23158,9 +23158,9 @@ var require_response = __commonJS({
     var setCharset = require_utils2().setCharset;
     var cookie = require_cookie();
     var send = require_send();
-    var extname = path2.extname;
+    var extname = path3.extname;
     var mime = send.mime;
-    var resolve = path2.resolve;
+    var resolve = path3.resolve;
     var vary = require_vary();
     var res = Object.create(http.ServerResponse.prototype);
     module2.exports = res;
@@ -23338,26 +23338,26 @@ var require_response = __commonJS({
       this.type("txt");
       return this.send(body);
     };
-    res.sendFile = function sendFile(path3, options, callback) {
+    res.sendFile = function sendFile(path4, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
       var next = req.next;
       var opts = options || {};
-      if (!path3) {
+      if (!path4) {
         throw new TypeError("path argument is required to res.sendFile");
       }
-      if (typeof path3 !== "string") {
+      if (typeof path4 !== "string") {
         throw new TypeError("path must be a string to res.sendFile");
       }
       if (typeof options === "function") {
         done = options;
         opts = {};
       }
-      if (!opts.root && !isAbsolute(path3)) {
+      if (!opts.root && !isAbsolute(path4)) {
         throw new TypeError("path must be absolute or specify root to res.sendFile");
       }
-      var pathname = encodeURI(path3);
+      var pathname = encodeURI(path4);
       var file = send(req, pathname, opts);
       sendfile(res2, file, opts, function(err) {
         if (done)
@@ -23369,7 +23369,7 @@ var require_response = __commonJS({
         }
       });
     };
-    res.sendfile = function(path3, options, callback) {
+    res.sendfile = function(path4, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
@@ -23379,7 +23379,7 @@ var require_response = __commonJS({
         done = options;
         opts = {};
       }
-      var file = send(req, path3, opts);
+      var file = send(req, path4, opts);
       sendfile(res2, file, opts, function(err) {
         if (done)
           return done(err);
@@ -23394,7 +23394,7 @@ var require_response = __commonJS({
       res.sendfile,
       "res.sendfile: Use res.sendFile instead"
     );
-    res.download = function download(path3, filename, options, callback) {
+    res.download = function download(path4, filename, options, callback) {
       var done = callback;
       var name = filename;
       var opts = options || null;
@@ -23411,7 +23411,7 @@ var require_response = __commonJS({
         opts = filename;
       }
       var headers = {
-        "Content-Disposition": contentDisposition(name || path3)
+        "Content-Disposition": contentDisposition(name || path4)
       };
       if (opts && opts.headers) {
         var keys = Object.keys(opts.headers);
@@ -23424,7 +23424,7 @@ var require_response = __commonJS({
       }
       opts = Object.create(opts);
       opts.headers = headers;
-      var fullPath = !opts.root ? resolve(path3) : path3;
+      var fullPath = !opts.root ? resolve(path4) : path4;
       return this.sendFile(fullPath, opts, done);
     };
     res.contentType = res.type = function contentType(type) {
@@ -23734,11 +23734,11 @@ var require_serve_static = __commonJS({
         }
         var forwardError = !fallthrough;
         var originalUrl = parseUrl.original(req);
-        var path2 = parseUrl(req).pathname;
-        if (path2 === "/" && originalUrl.pathname.substr(-1) !== "/") {
-          path2 = "";
+        var path3 = parseUrl(req).pathname;
+        if (path3 === "/" && originalUrl.pathname.substr(-1) !== "/") {
+          path3 = "";
         }
-        var stream = send(req, path2, opts);
+        var stream = send(req, path3, opts);
         stream.on("directory", onDirectory);
         if (setHeaders) {
           stream.on("headers", setHeaders);
@@ -24223,10 +24223,10 @@ var require_package = __commonJS({
 // node_modules/dotenv/lib/main.js
 var require_main = __commonJS({
   "node_modules/dotenv/lib/main.js"(exports, module2) {
-    var fs2 = require("fs");
-    var path2 = require("path");
-    var os2 = require("os");
-    var crypto2 = require("crypto");
+    var fs3 = require("fs");
+    var path3 = require("path");
+    var os3 = require("os");
+    var crypto3 = require("crypto");
     var packageJson = require_package();
     var version = packageJson.version;
     var LINE = /(?:^|^)\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`(?:\\`|[^`])*`|[^#\r\n]+)?\s*(?:#.*)?(?:$|$)/mg;
@@ -24332,7 +24332,7 @@ var require_main = __commonJS({
       if (options && options.path && options.path.length > 0) {
         if (Array.isArray(options.path)) {
           for (const filepath of options.path) {
-            if (fs2.existsSync(filepath)) {
+            if (fs3.existsSync(filepath)) {
               possibleVaultPath = filepath.endsWith(".vault") ? filepath : `${filepath}.vault`;
             }
           }
@@ -24340,15 +24340,15 @@ var require_main = __commonJS({
           possibleVaultPath = options.path.endsWith(".vault") ? options.path : `${options.path}.vault`;
         }
       } else {
-        possibleVaultPath = path2.resolve(process.cwd(), ".env.vault");
+        possibleVaultPath = path3.resolve(process.cwd(), ".env.vault");
       }
-      if (fs2.existsSync(possibleVaultPath)) {
+      if (fs3.existsSync(possibleVaultPath)) {
         return possibleVaultPath;
       }
       return null;
     }
     function _resolveHome(envPath) {
-      return envPath[0] === "~" ? path2.join(os2.homedir(), envPath.slice(1)) : envPath;
+      return envPath[0] === "~" ? path3.join(os3.homedir(), envPath.slice(1)) : envPath;
     }
     function _configVault(options) {
       const debug = Boolean(options && options.debug);
@@ -24365,7 +24365,7 @@ var require_main = __commonJS({
       return { parsed };
     }
     function configDotenv(options) {
-      const dotenvPath = path2.resolve(process.cwd(), ".env");
+      const dotenvPath = path3.resolve(process.cwd(), ".env");
       let encoding = "utf8";
       const debug = Boolean(options && options.debug);
       const quiet = options && "quiet" in options ? options.quiet : true;
@@ -24389,13 +24389,13 @@ var require_main = __commonJS({
       }
       let lastError;
       const parsedAll = {};
-      for (const path3 of optionPaths) {
+      for (const path4 of optionPaths) {
         try {
-          const parsed = DotenvModule.parse(fs2.readFileSync(path3, { encoding }));
+          const parsed = DotenvModule.parse(fs3.readFileSync(path4, { encoding }));
           DotenvModule.populate(parsedAll, parsed, options);
         } catch (e) {
           if (debug) {
-            _debug(`Failed to load ${path3} ${e.message}`);
+            _debug(`Failed to load ${path4} ${e.message}`);
           }
           lastError = e;
         }
@@ -24410,7 +24410,7 @@ var require_main = __commonJS({
         const shortPaths = [];
         for (const filePath of optionPaths) {
           try {
-            const relative = path2.relative(process.cwd(), filePath);
+            const relative = path3.relative(process.cwd(), filePath);
             shortPaths.push(relative);
           } catch (e) {
             if (debug) {
@@ -24445,7 +24445,7 @@ var require_main = __commonJS({
       const authTag = ciphertext.subarray(-16);
       ciphertext = ciphertext.subarray(12, -16);
       try {
-        const aesgcm = crypto2.createDecipheriv("aes-256-gcm", key, nonce);
+        const aesgcm = crypto3.createDecipheriv("aes-256-gcm", key, nonce);
         aesgcm.setAuthTag(authTag);
         return `${aesgcm.update(ciphertext)}${aesgcm.final()}`;
       } catch (error) {
@@ -25901,7 +25901,7 @@ var require_cert_signatures = __commonJS({
 var require_sasl = __commonJS({
   "node_modules/pg/lib/crypto/sasl.js"(exports, module2) {
     "use strict";
-    var crypto2 = require_utils4();
+    var crypto3 = require_utils4();
     var { signatureAlgorithmHashFromCertificate } = require_cert_signatures();
     function startSession(mechanisms, stream) {
       const candidates = ["SCRAM-SHA-256"];
@@ -25914,7 +25914,7 @@ var require_sasl = __commonJS({
       if (mechanism === "SCRAM-SHA-256-PLUS" && typeof stream.getPeerCertificate !== "function") {
         throw new Error("SASL: Mechanism SCRAM-SHA-256-PLUS requires a certificate");
       }
-      const clientNonce = crypto2.randomBytes(18).toString("base64");
+      const clientNonce = crypto3.randomBytes(18).toString("base64");
       const gs2Header = mechanism === "SCRAM-SHA-256-PLUS" ? "p=tls-server-end-point" : stream ? "y" : "n";
       return {
         mechanism,
@@ -25950,20 +25950,20 @@ var require_sasl = __commonJS({
         let hashName = signatureAlgorithmHashFromCertificate(peerCert);
         if (hashName === "MD5" || hashName === "SHA-1")
           hashName = "SHA-256";
-        const certHash = await crypto2.hashByName(hashName, peerCert);
+        const certHash = await crypto3.hashByName(hashName, peerCert);
         const bindingData = Buffer.concat([Buffer.from("p=tls-server-end-point,,"), Buffer.from(certHash)]);
         channelBinding = bindingData.toString("base64");
       }
       const clientFinalMessageWithoutProof = "c=" + channelBinding + ",r=" + sv.nonce;
       const authMessage = clientFirstMessageBare + "," + serverFirstMessage + "," + clientFinalMessageWithoutProof;
       const saltBytes = Buffer.from(sv.salt, "base64");
-      const saltedPassword = await crypto2.deriveKey(password, saltBytes, sv.iteration);
-      const clientKey = await crypto2.hmacSha256(saltedPassword, "Client Key");
-      const storedKey = await crypto2.sha256(clientKey);
-      const clientSignature = await crypto2.hmacSha256(storedKey, authMessage);
+      const saltedPassword = await crypto3.deriveKey(password, saltBytes, sv.iteration);
+      const clientKey = await crypto3.hmacSha256(saltedPassword, "Client Key");
+      const storedKey = await crypto3.sha256(clientKey);
+      const clientSignature = await crypto3.hmacSha256(storedKey, authMessage);
       const clientProof = xorBuffers(Buffer.from(clientKey), Buffer.from(clientSignature)).toString("base64");
-      const serverKey = await crypto2.hmacSha256(saltedPassword, "Server Key");
-      const serverSignatureBytes = await crypto2.hmacSha256(serverKey, authMessage);
+      const serverKey = await crypto3.hmacSha256(saltedPassword, "Server Key");
+      const serverSignatureBytes = await crypto3.hmacSha256(serverKey, authMessage);
       session.message = "SASLResponse";
       session.serverSignature = Buffer.from(serverSignatureBytes).toString("base64");
       session.response = clientFinalMessageWithoutProof + ",p=" + clientProof;
@@ -26157,15 +26157,15 @@ var require_pg_connection_string = __commonJS({
       if (config.sslcert || config.sslkey || config.sslrootcert || config.sslmode) {
         config.ssl = {};
       }
-      const fs2 = config.sslcert || config.sslkey || config.sslrootcert ? require("fs") : null;
+      const fs3 = config.sslcert || config.sslkey || config.sslrootcert ? require("fs") : null;
       if (config.sslcert) {
-        config.ssl.cert = fs2.readFileSync(config.sslcert).toString();
+        config.ssl.cert = fs3.readFileSync(config.sslcert).toString();
       }
       if (config.sslkey) {
-        config.ssl.key = fs2.readFileSync(config.sslkey).toString();
+        config.ssl.key = fs3.readFileSync(config.sslkey).toString();
       }
       if (config.sslrootcert) {
-        config.ssl.ca = fs2.readFileSync(config.sslrootcert).toString();
+        config.ssl.ca = fs3.readFileSync(config.sslrootcert).toString();
       }
       if (options.useLibpqCompat && config.uselibpqcompat) {
         throw new Error("Both useLibpqCompat and uselibpqcompat are set. Please use only one of them.");
@@ -27564,8 +27564,8 @@ var require_stream = __commonJS({
     };
     function getNodejsStreamFuncs() {
       function getStream2(ssl) {
-        const net = require("net");
-        return new net.Socket();
+        const net2 = require("net");
+        return new net2.Socket();
       }
       function getSecureStream2(options) {
         const tls = require("tls");
@@ -27688,8 +27688,8 @@ var require_connection = __commonJS({
               options.key = self.ssl.key;
             }
           }
-          const net = require("net");
-          if (net.isIP && net.isIP(host) === 0) {
+          const net2 = require("net");
+          if (net2.isIP && net2.isIP(host) === 0) {
             options.servername = host;
           }
           try {
@@ -27901,7 +27901,7 @@ var require_split2 = __commonJS({
 var require_helper = __commonJS({
   "node_modules/pgpass/lib/helper.js"(exports, module2) {
     "use strict";
-    var path2 = require("path");
+    var path3 = require("path");
     var Stream = require("stream").Stream;
     var split = require_split2();
     var util = require("util");
@@ -27940,7 +27940,7 @@ var require_helper = __commonJS({
     };
     module2.exports.getFileName = function(rawEnv) {
       var env = rawEnv || process.env;
-      var file = env.PGPASSFILE || (isWin ? path2.join(env.APPDATA || "./", "postgresql", "pgpass.conf") : path2.join(env.HOME || "./", ".pgpass"));
+      var file = env.PGPASSFILE || (isWin ? path3.join(env.APPDATA || "./", "postgresql", "pgpass.conf") : path3.join(env.HOME || "./", ".pgpass"));
       return file;
     };
     module2.exports.usePgPass = function(stats, fname) {
@@ -28072,16 +28072,16 @@ var require_helper = __commonJS({
 var require_lib4 = __commonJS({
   "node_modules/pgpass/lib/index.js"(exports, module2) {
     "use strict";
-    var path2 = require("path");
-    var fs2 = require("fs");
+    var path3 = require("path");
+    var fs3 = require("fs");
     var helper = require_helper();
     module2.exports = function(connInfo, cb) {
       var file = helper.getFileName();
-      fs2.stat(file, function(err, stat) {
+      fs3.stat(file, function(err, stat) {
         if (err || !helper.usePgPass(stat, file)) {
           return cb(void 0);
         }
-        var st = fs2.createReadStream(file);
+        var st = fs3.createReadStream(file);
         helper.getPassword(connInfo, st, cb);
       });
     };
@@ -28101,7 +28101,7 @@ var require_client = __commonJS({
     var Query2 = require_query2();
     var defaults2 = require_defaults();
     var Connection2 = require_connection();
-    var crypto2 = require_utils4();
+    var crypto3 = require_utils4();
     var Client2 = class extends EventEmitter {
       constructor(config) {
         super();
@@ -28296,7 +28296,7 @@ var require_client = __commonJS({
       _handleAuthMD5Password(msg) {
         this._checkPgPass(async () => {
           try {
-            const hashedPassword = await crypto2.postgresMd5PasswordHash(this.user, this.password, msg.salt);
+            const hashedPassword = await crypto3.postgresMd5PasswordHash(this.user, this.password, msg.salt);
             this.connection.password(hashedPassword);
           } catch (e) {
             this.emit("error", e);
@@ -28642,7 +28642,7 @@ var require_pg_pool = __commonJS({
     function throwOnDoubleRelease() {
       throw new Error("Release called on client which has already been released to the pool.");
     }
-    function promisify(Promise2, callback) {
+    function promisify2(Promise2, callback) {
       if (callback) {
         return { callback, result: void 0 };
       }
@@ -28773,7 +28773,7 @@ var require_pg_pool = __commonJS({
           const err = new Error("Cannot use a pool after calling end on the pool");
           return cb ? cb(err) : this.Promise.reject(err);
         }
-        const response = promisify(this.Promise, cb);
+        const response = promisify2(this.Promise, cb);
         const result = response.result;
         if (this._isFull() || this._idle.length) {
           if (this._idle.length) {
@@ -28930,7 +28930,7 @@ var require_pg_pool = __commonJS({
       }
       query(text, values, cb) {
         if (typeof text === "function") {
-          const response2 = promisify(this.Promise, text);
+          const response2 = promisify2(this.Promise, text);
           setImmediate(function() {
             return response2.callback(new Error("Passing a function as the first parameter to pool.query is not supported"));
           });
@@ -28940,7 +28940,7 @@ var require_pg_pool = __commonJS({
           cb = values;
           values = void 0;
         }
-        const response = promisify(this.Promise, cb);
+        const response = promisify2(this.Promise, cb);
         cb = response.callback;
         this.connect((err, client) => {
           if (err) {
@@ -28985,7 +28985,7 @@ var require_pg_pool = __commonJS({
           return cb ? cb(err) : this.Promise.reject(err);
         }
         this.ending = true;
-        const promised = promisify(this.Promise, cb);
+        const promised = promisify2(this.Promise, cb);
         this._endCallback = promised.callback;
         this._pulseQueue();
         return promised.result;
@@ -29484,13 +29484,544 @@ var TypeOverrides = import_lib.default.TypeOverrides;
 var defaults = import_lib.default.defaults;
 
 // server/index.js
-var import_promises = __toESM(require("fs/promises"), 1);
+var import_promises2 = __toESM(require("fs/promises"), 1);
 var import_fs = __toESM(require("fs"), 1);
 var import_https = __toESM(require("https"), 1);
+var import_path2 = __toESM(require("path"), 1);
+var import_crypto2 = __toESM(require("crypto"), 1);
+
+// server/tscPrinter.js
+var import_net = __toESM(require("net"), 1);
+var import_promises = __toESM(require("fs/promises"), 1);
+var import_os = __toESM(require("os"), 1);
 var import_path = __toESM(require("path"), 1);
 var import_crypto = __toESM(require("crypto"), 1);
-var import_os = __toESM(require("os"), 1);
 var import_child_process = require("child_process");
+var import_util = require("util");
+var execFileAsync = (0, import_util.promisify)(import_child_process.execFile);
+function mmToDots(mm, dpi = 300) {
+  const dotsPerMm = dpi === 203 ? 8 : 11.811;
+  return Math.max(0, Math.round(Number(mm || 0) * dotsPerMm));
+}
+function formatTsplDataMatrixContent(rawCode, gs1Mode = true) {
+  let s = String(rawCode || "").replace(/~/g, "~~").replace(/"/g, '\\["]').replace(/\u001D/g, "~d029");
+  if (gs1Mode && !s.startsWith("~1")) {
+    s = `~1${s}`;
+  }
+  return s;
+}
+function buildTsplLabelBuffer({ template, code, bitmaps = [] }) {
+  const dpi = template.dpi === 203 ? 203 : 300;
+  const widthMm = Number(template.widthMm) || 58;
+  const heightMm = Number(template.heightMm) || 40;
+  const gapMm = Number(template.gapMm ?? 2);
+  const direction = template.direction === 0 ? 0 : 1;
+  const density = Math.min(15, Math.max(0, Number(template.density ?? 10)));
+  const speed = Math.min(14, Math.max(1, Number(template.speed ?? 4)));
+  const chunks = [];
+  const header = [
+    `SIZE ${widthMm} mm, ${heightMm} mm`,
+    `GAP ${gapMm} mm, 0 mm`,
+    `DIRECTION ${direction}`,
+    `DENSITY ${density}`,
+    `SPEED ${speed}`,
+    `CLS`,
+    ""
+  ].join("\r\n");
+  chunks.push(Buffer.from(header, "ascii"));
+  for (const bmp of bitmaps) {
+    if (!bmp || !bmp.dataBase64 || !bmp.widthBytes || !bmp.heightDots)
+      continue;
+    const rawBytes = Buffer.from(bmp.dataBase64, "base64");
+    const cmdPrefix = Buffer.from(
+      `BITMAP ${Math.round(bmp.xDots)},${Math.round(bmp.yDots)},${Math.round(bmp.widthBytes)},${Math.round(bmp.heightDots)},0,`,
+      "ascii"
+    );
+    chunks.push(cmdPrefix, rawBytes, Buffer.from("\r\n", "ascii"));
+  }
+  const offX = Number(template.offsetXMm || 0);
+  const offY = Number(template.offsetYMm || 0);
+  const elements = Array.isArray(template.elements) ? template.elements : [];
+  for (const el of elements) {
+    if (!el || !el.visible)
+      continue;
+    if (el.type === "datamatrix") {
+      const x = mmToDots(el.xMm + offX, dpi);
+      const y = mmToDots(el.yMm + offY, dpi);
+      const w = Math.max(40, mmToDots(el.widthMm || 20, dpi));
+      const h = Math.max(40, mmToDots(el.heightMm || 20, dpi));
+      const modDots = Math.min(16, Math.max(2, Number(el.moduleSizeDots || (dpi === 300 ? 6 : 4))));
+      const dmContent = formatTsplDataMatrixContent(code, el.gs1Mode !== false);
+      chunks.push(Buffer.from(`DMATRIX ${x},${y},${w},${h},x${modDots},"${dmContent}"\r
+`, "ascii"));
+    } else if (el.type === "codeText") {
+      const x = mmToDots(el.xMm + offX, dpi);
+      const y = mmToDots(el.yMm + offY, dpi);
+      const cleanAscii = String(code || "").replace(/[\u0000-\u001F\u007F]/g, "");
+      const tailLen = Number(el.tailLength ?? 10);
+      const tail = tailLen > 0 ? cleanAscii.slice(-tailLen) : cleanAscii;
+      const escaped = tail.replace(/"/g, '\\["]');
+      const pt = Number(el.fontSizePt || 8);
+      const fontId = pt <= 6 ? "1" : "2";
+      const mul = pt >= 12 ? 2 : 1;
+      chunks.push(Buffer.from(`TEXT ${x},${y},"${fontId}",0,${mul},${mul},"${escaped}"\r
+`, "ascii"));
+    }
+  }
+  chunks.push(Buffer.from("PRINT 1,1\r\n", "ascii"));
+  return Buffer.concat(chunks);
+}
+function formatZplDataMatrixContent(rawCode, gs1Mode = true) {
+  let s = String(rawCode || "").replace(/\\/g, "\\5C").replace(/\^/g, "\\5E").replace(/~/g, "\\7E").replace(/_/g, "\\5F").replace(/\u001D/g, "\\1D");
+  if (gs1Mode) {
+    s = `_1${s}`;
+  }
+  return s;
+}
+function buildZplLabelBuffer({ template, code, bitmaps = [] }) {
+  const dpi = template.dpi === 203 ? 203 : 300;
+  const widthDots = Math.max(80, mmToDots(template.widthMm || 58, dpi));
+  const heightDots = Math.max(80, mmToDots(template.heightMm || 40, dpi));
+  const density = Math.min(30, Math.max(0, Math.round(Number(template.density ?? 10) * 2)));
+  const speed = Math.min(14, Math.max(1, Number(template.speed ?? 4)));
+  const lines = [
+    "^XA",
+    "^LH0,0",
+    `^PW${widthDots}`,
+    `^LL${heightDots}`,
+    `~SD${density}`,
+    `^PR${speed}`,
+    "^CI28"
+  ];
+  for (const bmp of bitmaps) {
+    if (!bmp || !bmp.dataBase64 || !bmp.widthBytes || !bmp.heightDots)
+      continue;
+    const raw = Buffer.from(bmp.dataBase64, "base64");
+    const inverted = Buffer.allocUnsafe(raw.length);
+    for (let i = 0; i < raw.length; i++) {
+      inverted[i] = raw[i] ^ 255;
+    }
+    const totalBytes = inverted.length;
+    const hex = inverted.toString("hex").toUpperCase();
+    lines.push(
+      `^FO${Math.round(bmp.xDots)},${Math.round(bmp.yDots)}^GFA,${totalBytes},${totalBytes},${Math.round(bmp.widthBytes)},${hex}^FS`
+    );
+  }
+  const offX = Number(template.offsetXMm || 0);
+  const offY = Number(template.offsetYMm || 0);
+  const elements = Array.isArray(template.elements) ? template.elements : [];
+  for (const el of elements) {
+    if (!el || !el.visible)
+      continue;
+    if (el.type === "datamatrix") {
+      const x = mmToDots(el.xMm + offX, dpi);
+      const y = mmToDots(el.yMm + offY, dpi);
+      const modDots = Math.min(16, Math.max(2, Number(el.moduleSizeDots || (dpi === 300 ? 6 : 4))));
+      const gs1 = el.gs1Mode !== false;
+      const dmContent = formatZplDataMatrixContent(code, gs1);
+      if (gs1) {
+        lines.push(`^FO${x},${y}^BXN,${modDots},200,,,,_^FH\\^FD${dmContent}^FS`);
+      } else {
+        lines.push(`^FO${x},${y}^BXN,${modDots},200^FH\\^FD${dmContent}^FS`);
+      }
+    } else if (el.type === "codeText") {
+      const x = mmToDots(el.xMm + offX, dpi);
+      const y = mmToDots(el.yMm + offY, dpi);
+      const cleanAscii = String(code || "").replace(/[\u0000-\u001F\u007F]/g, "");
+      const tailLen = Number(el.tailLength ?? 10);
+      const tail = tailLen > 0 ? cleanAscii.slice(-tailLen) : cleanAscii;
+      const safeTail = tail.replace(/\^/g, " ").replace(/~/g, " ");
+      const fontDots = Math.max(16, Math.round((el.fontSizePt || 8) * dpi / 72));
+      lines.push(`^FO${x},${y}^A0N,${fontDots},${fontDots}^FD${safeTail}^FS`);
+    }
+  }
+  lines.push("^PQ1^XZ", "");
+  return Buffer.from(lines.join("\r\n"), "utf8");
+}
+function buildLabelBuffer({ printer, template, code, bitmaps = [] }) {
+  if (printer && printer.language === "zpl") {
+    return buildZplLabelBuffer({ template, code, bitmaps });
+  }
+  return buildTsplLabelBuffer({ template, code, bitmaps });
+}
+function decodeTscStatusByte(byte) {
+  if (byte === 0)
+    return { ok: true, message: "\u0413\u043E\u0442\u043E\u0432 \u043A \u043F\u0435\u0447\u0430\u0442\u0438" };
+  const reasons = [];
+  if (byte & 1)
+    reasons.push("\u043E\u0442\u043A\u0440\u044B\u0442\u0430 \u043A\u0440\u044B\u0448\u043A\u0430 (Head open)");
+  if (byte & 2)
+    reasons.push("\u0437\u0430\u043C\u044F\u0442\u0438\u0435 \u0431\u0443\u043C\u0430\u0433\u0438 (Paper jam)");
+  if (byte & 4)
+    reasons.push("\u0437\u0430\u043A\u043E\u043D\u0447\u0438\u043B\u0430\u0441\u044C \u0431\u0443\u043C\u0430\u0433\u0430 (Out of paper)");
+  if (byte & 8)
+    reasons.push("\u0437\u0430\u043A\u043E\u043D\u0447\u0438\u043B\u0441\u044F \u0440\u0438\u0431\u0431\u043E\u043D (Out of ribbon)");
+  if (byte & 16)
+    reasons.push("\u043F\u0440\u0438\u043D\u0442\u0435\u0440 \u043D\u0430 \u043F\u0430\u0443\u0437\u0435 (Pause)");
+  if (byte & 32)
+    reasons.push("\u043F\u0435\u0447\u0430\u0442\u044C \u0432 \u043F\u0440\u043E\u0446\u0435\u0441\u0441\u0435 (Printing)");
+  if (byte & 128)
+    reasons.push("\u043E\u0448\u0438\u0431\u043A\u0430 \u043E\u0431\u043E\u0440\u0443\u0434\u043E\u0432\u0430\u043D\u0438\u044F");
+  const blocking = (byte & ~32) !== 0;
+  return {
+    ok: !blocking,
+    message: reasons.length > 0 ? reasons.join(", ") : `\u0421\u0442\u0430\u0442\u0443\u0441 0x${byte.toString(16)}`
+  };
+}
+function queryTscNetworkStatus(host, port = 9100, timeoutMs = 2e3, language = "tspl") {
+  return new Promise((resolve, reject) => {
+    const socket = new import_net.default.Socket();
+    let settled = false;
+    const done = (err, val) => {
+      if (settled)
+        return;
+      settled = true;
+      try {
+        socket.destroy();
+      } catch {
+      }
+      if (err)
+        reject(err);
+      else
+        resolve(val);
+    };
+    socket.setTimeout(timeoutMs);
+    socket.on("error", (err) => done(err));
+    socket.on("timeout", () => done(new Error(`\u0422\u0430\u0439\u043C\u0430\u0443\u0442 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F \u043A \u043F\u0440\u0438\u043D\u0442\u0435\u0440\u0443 ${host}:${port}`)));
+    socket.on("data", (data) => {
+      if (data && data.length > 0) {
+        if (language === "zpl") {
+          done(null, { ok: true, message: "\u041F\u0440\u0438\u043D\u0442\u0435\u0440 ZPL \u043D\u0430 \u0441\u0432\u044F\u0437\u0438" });
+        } else {
+          done(null, decodeTscStatusByte(data[0]));
+        }
+      }
+    });
+    socket.connect(Number(port) || 9100, host, () => {
+      if (language === "zpl") {
+        socket.write(Buffer.from("~HS\r\n", "ascii"));
+      } else {
+        socket.write(Buffer.from([27, 33, 63]));
+      }
+      setTimeout(() => done(null, { ok: true, message: "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043E (TCP)" }), 450);
+    });
+  });
+}
+function sendToNetworkTsc(host, port = 9100, buffer, timeoutMs = 5e3) {
+  return new Promise((resolve, reject) => {
+    const socket = new import_net.default.Socket();
+    let settled = false;
+    const done = (err) => {
+      if (settled)
+        return;
+      settled = true;
+      try {
+        socket.destroy();
+      } catch {
+      }
+      if (err)
+        reject(err);
+      else
+        resolve();
+    };
+    socket.setTimeout(timeoutMs);
+    socket.on("error", (err) => done(err));
+    socket.on("timeout", () => done(new Error(`\u0422\u0430\u0439\u043C\u0430\u0443\u0442 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438 \u043D\u0430 \u043F\u0440\u0438\u043D\u0442\u0435\u0440 ${host}:${port}`)));
+    socket.connect(Number(port) || 9100, host, () => {
+      socket.write(buffer, (writeErr) => {
+        if (writeErr)
+          return done(writeErr);
+        socket.end(() => done(null));
+      });
+    });
+  });
+}
+function decodeZplHsStatus(rawText) {
+  const cleaned = String(rawText || "").replace(/[\x02\x03]/g, "").trim();
+  const lines = cleaned.split(/\r?\n/).filter(Boolean);
+  if (lines.length === 0)
+    return { ok: true, formatsInBuffer: 0, message: "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043E" };
+  const p1 = lines[0].split(",");
+  const p2 = lines[1] ? lines[1].split(",") : [];
+  const paperOut = p1[1] === "1";
+  const paused = p1[2] === "1";
+  const formatsInBuffer = Number(p1[3] || 0);
+  const headUp = p2[2] === "1";
+  const ribbonOut = p2[3] === "1";
+  const reasons = [];
+  if (headUp)
+    reasons.push("\u043E\u0442\u043A\u0440\u044B\u0442\u0430 \u043A\u0440\u044B\u0448\u043A\u0430 (Head Up)");
+  if (paperOut)
+    reasons.push("\u0437\u0430\u043A\u043E\u043D\u0447\u0438\u043B\u0430\u0441\u044C \u0431\u0443\u043C\u0430\u0433\u0430 (Paper Out)");
+  if (ribbonOut)
+    reasons.push("\u0437\u0430\u043A\u043E\u043D\u0447\u0438\u043B\u0441\u044F \u0440\u0438\u0431\u0431\u043E\u043D (Ribbon Out)");
+  if (paused)
+    reasons.push("\u043F\u0440\u0438\u043D\u0442\u0435\u0440 \u043D\u0430 \u043F\u0430\u0443\u0437\u0435 (Pause)");
+  return {
+    ok: reasons.length === 0,
+    formatsInBuffer: Number.isFinite(formatsInBuffer) ? formatsInBuffer : 0,
+    message: reasons.length > 0 ? reasons.join(", ") : "\u0413\u043E\u0442\u043E\u0432 \u043A \u043F\u0435\u0447\u0430\u0442\u0438"
+  };
+}
+var PrinterNotReadyError = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "PrinterNotReadyError";
+  }
+};
+var NetworkPrinterSession = class {
+  constructor(host, port = 9100, language = "tspl") {
+    this.host = host;
+    this.port = Number(port) || 9100;
+    this.language = language === "zpl" ? "zpl" : "tspl";
+    this.socket = null;
+    this.supportsStatusReply = null;
+    this._onDataQueue = [];
+  }
+  connect(timeoutMs = 5e3) {
+    return new Promise((resolve, reject) => {
+      const socket = new import_net.default.Socket();
+      let settled = false;
+      const fail = (err) => {
+        if (settled)
+          return;
+        settled = true;
+        try {
+          socket.destroy();
+        } catch {
+        }
+        reject(err);
+      };
+      socket.setNoDelay(true);
+      socket.setTimeout(timeoutMs);
+      socket.once("error", fail);
+      socket.once("timeout", () => fail(new Error(`\u0422\u0430\u0439\u043C\u0430\u0443\u0442 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F \u043A \u043F\u0440\u0438\u043D\u0442\u0435\u0440\u0443 ${this.host}:${this.port}`)));
+      socket.on("data", (chunk) => {
+        this.supportsStatusReply = true;
+        const waiter = this._onDataQueue.shift();
+        if (waiter)
+          waiter(chunk);
+      });
+      socket.connect(this.port, this.host, () => {
+        settled = true;
+        socket.setTimeout(0);
+        socket.removeListener("error", fail);
+        this.socket = socket;
+        resolve();
+      });
+    });
+  }
+  _writeRaw(buffer) {
+    return new Promise((resolve, reject) => {
+      if (!this.socket || this.socket.destroyed) {
+        return reject(new Error("\u0421\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0441 \u043F\u0440\u0438\u043D\u0442\u0435\u0440\u043E\u043C \u0437\u0430\u043A\u0440\u044B\u0442\u043E"));
+      }
+      const onErr = (err) => reject(err);
+      this.socket.once("error", onErr);
+      const ok = this.socket.write(buffer, (err) => {
+        this.socket?.removeListener("error", onErr);
+        if (err)
+          reject(err);
+        else
+          resolve();
+      });
+      if (!ok) {
+        this.socket.once("drain", () => {
+        });
+      }
+    });
+  }
+  _queryStatusOnce(waitMs = 350) {
+    return new Promise((resolve) => {
+      if (!this.socket || this.socket.destroyed)
+        return resolve(null);
+      let done = false;
+      const timer = setTimeout(() => {
+        if (done)
+          return;
+        done = true;
+        const idx = this._onDataQueue.indexOf(handler);
+        if (idx >= 0)
+          this._onDataQueue.splice(idx, 1);
+        resolve(null);
+      }, waitMs);
+      const handler = (chunk) => {
+        if (done)
+          return;
+        done = true;
+        clearTimeout(timer);
+        resolve(chunk);
+      };
+      this._onDataQueue.push(handler);
+      const probe = this.language === "zpl" ? Buffer.from("~HS\r\n", "ascii") : Buffer.from([27, 33, 63]);
+      this.socket.write(probe);
+    });
+  }
+  async queryStatus() {
+    const chunk = await this._queryStatusOnce(300);
+    if (!chunk || chunk.length === 0) {
+      if (this.supportsStatusReply === null) {
+        this.supportsStatusReply = false;
+      }
+      return { ok: true, message: "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043E (TCP)" };
+    }
+    if (this.language === "zpl") {
+      return decodeZplHsStatus(chunk.toString("ascii"));
+    }
+    return decodeTscStatusByte(chunk[0]);
+  }
+  async checkReady() {
+    const st = await this.queryStatus();
+    if (!st.ok) {
+      throw new PrinterNotReadyError(`\u041F\u0440\u0438\u043D\u0442\u0435\u0440 \u043D\u0435 \u0433\u043E\u0442\u043E\u0432: ${st.message}`);
+    }
+    return st;
+  }
+  async sendLabel(buffer, labelIndex = 0) {
+    await this._writeRaw(buffer);
+    await new Promise((r) => setTimeout(r, 150));
+    if (this.supportsStatusReply !== false && labelIndex > 0 && labelIndex % 3 === 0) {
+      await this.checkReady();
+    }
+  }
+  close() {
+    if (!this.socket)
+      return Promise.resolve();
+    const sock = this.socket;
+    this.socket = null;
+    return new Promise((resolve) => {
+      if (sock.destroyed)
+        return resolve();
+      const timer = setTimeout(() => {
+        try {
+          sock.destroy();
+        } catch {
+        }
+        resolve();
+      }, 4e3);
+      sock.once("close", () => {
+        clearTimeout(timer);
+        resolve();
+      });
+      try {
+        sock.end();
+      } catch {
+        clearTimeout(timer);
+        try {
+          sock.destroy();
+        } catch {
+        }
+        resolve();
+      }
+    });
+  }
+};
+async function listWindowsPrinters() {
+  if (process.platform !== "win32")
+    return [];
+  const { stdout } = await execFileAsync(
+    "powershell.exe",
+    ["-NoProfile", "-NonInteractive", "-Command", "Get-Printer | Select-Object -ExpandProperty Name"],
+    { timeout: 6e3, windowsHide: true }
+  );
+  return String(stdout || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+}
+async function sendToWindowsRawPrinter(printerName, buffer) {
+  if (process.platform !== "win32") {
+    throw new Error("\u041B\u043E\u043A\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u0435\u0447\u0430\u0442\u044C \u0447\u0435\u0440\u0435\u0437 Windows Spooler \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0442\u043E\u043B\u044C\u043A\u043E \u043D\u0430 Windows");
+  }
+  const tmpFile = import_path.default.join(import_os.default.tmpdir(), `markview-tspl-${import_crypto.default.randomUUID()}.bin`);
+  await import_promises.default.writeFile(tmpFile, buffer);
+  const safePrinter = String(printerName || "").replace(/'/g, "''");
+  const safePath = tmpFile.replace(/'/g, "''");
+  const psScript = `
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+
+public class RawPrinterHelper {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+  public class DOCINFOA {
+    [MarshalAs(UnmanagedType.LPStr)] public string pDocName;
+    [MarshalAs(UnmanagedType.LPStr)] public string pOutputFile;
+    [MarshalAs(UnmanagedType.LPStr)] public string pDataType;
+  }
+
+  [DllImport("winspool.Drv", EntryPoint = "OpenPrinterA", SetLastError = true, CharSet = CharSet.Ansi)]
+  public static extern bool OpenPrinter(string szPrinter, out IntPtr hPrinter, IntPtr pd);
+
+  [DllImport("winspool.Drv", EntryPoint = "ClosePrinter", SetLastError = true)]
+  public static extern bool ClosePrinter(IntPtr hPrinter);
+
+  [DllImport("winspool.Drv", EntryPoint = "StartDocPrinterA", SetLastError = true, CharSet = CharSet.Ansi)]
+  public static extern bool StartDocPrinter(IntPtr hPrinter, Int32 level, [In, MarshalAs(UnmanagedType.LPStruct)] DOCINFOA di);
+
+  [DllImport("winspool.Drv", EntryPoint = "EndDocPrinter", SetLastError = true)]
+  public static extern bool EndDocPrinter(IntPtr hPrinter);
+
+  [DllImport("winspool.Drv", EntryPoint = "StartPagePrinter", SetLastError = true)]
+  public static extern bool StartPagePrinter(IntPtr hPrinter);
+
+  [DllImport("winspool.Drv", EntryPoint = "EndPagePrinter", SetLastError = true)]
+  public static extern bool EndPagePrinter(IntPtr hPrinter);
+
+  [DllImport("winspool.Drv", EntryPoint = "WritePrinter", SetLastError = true)]
+  public static extern bool WritePrinter(IntPtr hPrinter, IntPtr pBytes, Int32 dwCount, out Int32 dwWritten);
+
+  public static void SendBytes(string printerName, byte[] bytes) {
+    IntPtr hPrinter;
+    if (!OpenPrinter(printerName, out hPrinter, IntPtr.Zero)) {
+      throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+    }
+    try {
+      DOCINFOA di = new DOCINFOA();
+      di.pDocName = "MarkView Label";
+      di.pDataType = "RAW";
+      if (!StartDocPrinter(hPrinter, 1, di)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+      try {
+        if (!StartPagePrinter(hPrinter)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        try {
+          IntPtr pUnmanagedBytes = Marshal.AllocCoTaskMem(bytes.Length);
+          try {
+            Marshal.Copy(bytes, 0, pUnmanagedBytes, bytes.Length);
+            Int32 written = 0;
+            if (!WritePrinter(hPrinter, pUnmanagedBytes, bytes.Length, out written)) {
+              throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            }
+          } finally {
+            Marshal.FreeCoTaskMem(pUnmanagedBytes);
+          }
+        } finally {
+          EndPagePrinter(hPrinter);
+        }
+      } finally {
+        EndDocPrinter(hPrinter);
+      }
+    } finally {
+      ClosePrinter(hPrinter);
+    }
+  }
+}
+"@
+$bytes = [System.IO.File]::ReadAllBytes('${safePath}')
+[RawPrinterHelper]::SendBytes('${safePrinter}', $bytes)
+`;
+  try {
+    await execFileAsync(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-Command", psScript],
+      { timeout: 1e4, windowsHide: true }
+    );
+  } finally {
+    await import_promises.default.rm(tmpFile, { force: true }).catch(() => {
+    });
+  }
+}
+
+// server/index.js
+var import_os2 = __toESM(require("os"), 1);
+var import_child_process2 = require("child_process");
 types.setTypeParser(1082, (val) => val);
 types.setTypeParser(1114, (val) => val);
 types.setTypeParser(1184, (val) => val);
@@ -29619,66 +30150,68 @@ async function connectWithFallback(connection) {
   }
 }
 var isPkg = typeof process.pkg !== "undefined";
-var exeDir = isPkg ? import_path.default.dirname(process.execPath) : process.cwd();
-var embeddedSettings = import_path.default.join(exeDir, "settings.json");
-var appDataDir = process.env.APPDATA || import_path.default.join(import_os.default.homedir(), ".config");
-var appSettingsDir = import_path.default.join(appDataDir, "markview");
-var defaultSettingsFile = import_path.default.join(appSettingsDir, "settings.json");
+var exeDir = isPkg ? import_path2.default.dirname(process.execPath) : process.cwd();
+var embeddedSettings = import_path2.default.join(exeDir, "settings.json");
+var appDataDir = process.env.APPDATA || import_path2.default.join(import_os2.default.homedir(), ".config");
+var appSettingsDir = import_path2.default.join(appDataDir, "markview");
+var defaultSettingsFile = import_path2.default.join(appSettingsDir, "settings.json");
 var SETTINGS_FILE = process.env.SETTINGS_FILE || (import_fs.default.existsSync(embeddedSettings) ? embeddedSettings : defaultSettingsFile);
-var DIST_PATH = isPkg ? import_path.default.join(__dirname, "..", "dist") : import_path.default.resolve(process.cwd(), "dist");
+var DIST_PATH = isPkg ? import_path2.default.join(__dirname, "..", "dist") : import_path2.default.resolve(process.cwd(), "dist");
 var SETTINGS_TARGETS = [...new Set([embeddedSettings, defaultSettingsFile].filter(Boolean))];
-var DEFAULT_SETTINGS = Object.freeze({ connections: [], products: [], fieldLabels: {} });
-var settingsCache = { connections: [], products: [], fieldLabels: {} };
+var DEFAULT_SETTINGS = Object.freeze({ connections: [], products: [], fieldLabels: {}, labelTemplates: [], printers: [] });
+var settingsCache = { connections: [], products: [], fieldLabels: {}, labelTemplates: [], printers: [] };
 var settingsCacheLoaded = false;
 function normalizeSettings(data) {
   if (!data || typeof data !== "object") {
-    return { connections: [], products: [] };
+    return { connections: [], products: [], fieldLabels: {}, labelTemplates: [], printers: [] };
   }
   const normalized = {
     connections: Array.isArray(data.connections) ? data.connections : [],
     products: Array.isArray(data.products) ? data.products.map((p) => ({
-      id: p.id || import_crypto.default.randomUUID(),
+      id: p.id || import_crypto2.default.randomUUID(),
       name: p.name || "",
       gtin: p.gtin || ""
     })) : [],
-    fieldLabels: data.fieldLabels && typeof data.fieldLabels === "object" ? data.fieldLabels : {}
+    fieldLabels: data.fieldLabels && typeof data.fieldLabels === "object" ? data.fieldLabels : {},
+    labelTemplates: Array.isArray(data.labelTemplates) ? data.labelTemplates : [],
+    printers: Array.isArray(data.printers) ? data.printers : []
   };
   return normalized;
 }
 async function removeIfExists(filePath) {
   try {
-    await import_promises.default.rm(filePath, { force: true });
+    await import_promises2.default.rm(filePath, { force: true });
   } catch (err) {
     logToFile(`Failed removing ${filePath}: ${err?.code || err?.message || err}`);
   }
 }
 async function safeWriteJson(target, json) {
-  const dir = import_path.default.dirname(target);
+  const dir = import_path2.default.dirname(target);
   const tmpPath = `${target}.tmp`;
   const bakPath = `${target}.bak`;
-  await import_promises.default.mkdir(dir, { recursive: true });
-  await import_promises.default.writeFile(tmpPath, json, "utf-8");
+  await import_promises2.default.mkdir(dir, { recursive: true });
+  await import_promises2.default.writeFile(tmpPath, json, "utf-8");
   try {
     if (import_fs.default.existsSync(bakPath)) {
-      await import_promises.default.rm(bakPath, { force: true });
+      await import_promises2.default.rm(bakPath, { force: true });
     }
   } catch (err) {
     logToFile(`Failed to clear backup before write ${bakPath}: ${err?.code || err?.message || err}`);
   }
   try {
     if (import_fs.default.existsSync(target)) {
-      await import_promises.default.rename(target, bakPath);
+      await import_promises2.default.rename(target, bakPath);
     }
   } catch (err) {
     await removeIfExists(tmpPath);
     throw err;
   }
   try {
-    await import_promises.default.rename(tmpPath, target);
+    await import_promises2.default.rename(tmpPath, target);
   } catch (err) {
     try {
       if (import_fs.default.existsSync(bakPath)) {
-        await import_promises.default.rename(bakPath, target);
+        await import_promises2.default.rename(bakPath, target);
       }
     } catch (restoreErr) {
       logToFile(`Failed to restore backup for ${target}: ${restoreErr?.code || restoreErr?.message || restoreErr}`);
@@ -29694,9 +30227,9 @@ async function repairSettingsArtifacts(target) {
   try {
     if (import_fs.default.existsSync(tmpPath)) {
       if (!import_fs.default.existsSync(target)) {
-        await import_promises.default.rename(tmpPath, target);
+        await import_promises2.default.rename(tmpPath, target);
       } else {
-        await import_promises.default.rm(tmpPath, { force: true });
+        await import_promises2.default.rm(tmpPath, { force: true });
       }
     }
   } catch (err) {
@@ -29705,9 +30238,9 @@ async function repairSettingsArtifacts(target) {
   try {
     if (import_fs.default.existsSync(bakPath)) {
       if (!import_fs.default.existsSync(target)) {
-        await import_promises.default.rename(bakPath, target);
+        await import_promises2.default.rename(bakPath, target);
       } else {
-        await import_promises.default.rm(bakPath, { force: true });
+        await import_promises2.default.rm(bakPath, { force: true });
       }
     }
   } catch (err) {
@@ -29740,13 +30273,13 @@ async function writeSettingsToTargets(payload) {
   if (failedTargets.length > 0) {
     logToFile("Settings write warnings: " + JSON.stringify(attempts.filter((entry) => !entry.ok)));
     try {
-      const data = await import_promises.default.readFile(primaryPath, "utf-8");
+      const data = await import_promises2.default.readFile(primaryPath, "utf-8");
       for (const target of failedTargets) {
         if (target === primaryPath)
           continue;
         try {
-          await import_promises.default.mkdir(import_path.default.dirname(target), { recursive: true });
-          await import_promises.default.writeFile(target, data, "utf-8");
+          await import_promises2.default.mkdir(import_path2.default.dirname(target), { recursive: true });
+          await import_promises2.default.writeFile(target, data, "utf-8");
           logToFile(`Fallback write succeeded for ${target}`);
         } catch (err) {
           logToFile(`Fallback write failed for ${target}: ${err?.code || err?.message || err}`);
@@ -29762,8 +30295,8 @@ async function syncEmbeddedSettings(data, sourcePath) {
   if (!embeddedSettings || sourcePath === embeddedSettings)
     return;
   try {
-    await import_promises.default.mkdir(import_path.default.dirname(embeddedSettings), { recursive: true });
-    await import_promises.default.writeFile(embeddedSettings, JSON.stringify(data, null, 2), "utf-8");
+    await import_promises2.default.mkdir(import_path2.default.dirname(embeddedSettings), { recursive: true });
+    await import_promises2.default.writeFile(embeddedSettings, JSON.stringify(data, null, 2), "utf-8");
   } catch (err) {
     logToFile(`Embedded settings sync failed from ${sourcePath}: ${err?.code || err?.message || err}`);
   }
@@ -29796,7 +30329,7 @@ async function loadSettingsFromTargets() {
   }
   if (!selectedPath)
     return null;
-  const raw = await import_promises.default.readFile(selectedPath, "utf-8");
+  const raw = await import_promises2.default.readFile(selectedPath, "utf-8");
   const data = JSON.parse(raw);
   await syncEmbeddedSettings(data, selectedPath);
   logToFile(`Settings loaded from ${selectedPath} (conns=${data?.connections?.length}, prods=${data?.products?.length}, labels=${Object.keys(data?.fieldLabels ?? {}).length})`);
@@ -29824,10 +30357,12 @@ function getCachedSettings() {
   return {
     connections: Array.isArray(settingsCache.connections) ? [...settingsCache.connections] : [],
     products: Array.isArray(settingsCache.products) ? [...settingsCache.products] : [],
-    fieldLabels: settingsCache.fieldLabels && typeof settingsCache.fieldLabels === "object" ? { ...settingsCache.fieldLabels } : {}
+    fieldLabels: settingsCache.fieldLabels && typeof settingsCache.fieldLabels === "object" ? { ...settingsCache.fieldLabels } : {},
+    labelTemplates: Array.isArray(settingsCache.labelTemplates) ? [...settingsCache.labelTemplates] : [],
+    printers: Array.isArray(settingsCache.printers) ? [...settingsCache.printers] : []
   };
 }
-var LOG_PATH = import_path.default.join(exeDir, "markview.log");
+var LOG_PATH = import_path2.default.join(exeDir, "markview.log");
 function logToFile(msg) {
   try {
     import_fs.default.appendFileSync(LOG_PATH, `${(/* @__PURE__ */ new Date()).toISOString()} - ${msg}
@@ -29882,11 +30417,11 @@ function openBrowser(url) {
   const plat = process.platform;
   try {
     if (plat === "win32")
-      (0, import_child_process.exec)(`start "" "${url.replace(/"/g, '\\"')}"`);
+      (0, import_child_process2.exec)(`start "" "${url.replace(/"/g, '\\"')}"`);
     else if (plat === "darwin")
-      (0, import_child_process.exec)(`open "${url.replace(/"/g, '\\"')}"`);
+      (0, import_child_process2.exec)(`open "${url.replace(/"/g, '\\"')}"`);
     else
-      (0, import_child_process.exec)(`xdg-open "${url.replace(/"/g, '\\"')}"`);
+      (0, import_child_process2.exec)(`xdg-open "${url.replace(/"/g, '\\"')}"`);
   } catch (e) {
     console.warn("openBrowser failed:", e?.message || e);
     logToFile("openBrowser failed: " + (e && e.stack ? e.stack : e));
@@ -29905,7 +30440,7 @@ try {
       });
       child.unref();
       try {
-        import_fs.default.writeFileSync(import_path.default.join(exeDir, "markview.pid"), String(child.pid));
+        import_fs.default.writeFileSync(import_path2.default.join(exeDir, "markview.pid"), String(child.pid));
       } catch (e) {
         logToFile("Cannot write pid file: " + e);
       }
@@ -29920,13 +30455,13 @@ try {
 }
 if (process.argv.includes("--child")) {
   try {
-    import_fs.default.writeFileSync(import_path.default.join(exeDir, "markview.pid"), String(process.pid));
+    import_fs.default.writeFileSync(import_path2.default.join(exeDir, "markview.pid"), String(process.pid));
   } catch (e) {
     logToFile("Cannot write pid file: " + e);
   }
   process.on("exit", () => {
     try {
-      import_fs.default.rmSync(import_path.default.join(exeDir, "markview.pid"));
+      import_fs.default.rmSync(import_path2.default.join(exeDir, "markview.pid"));
     } catch (e) {
     }
   });
@@ -29938,7 +30473,7 @@ try {
       if (req.path && req.path.toLowerCase().startsWith("/api/")) {
         return next();
       }
-      res.sendFile(import_path.default.join(DIST_PATH, "index.html"));
+      res.sendFile(import_path2.default.join(DIST_PATH, "index.html"));
     });
   }
 } catch (err) {
@@ -30090,6 +30625,314 @@ app.post("/api/print-search", async (req, res) => {
     console.error("[/api/print-search] Error:", err);
     res.status(500).send(err?.message || "Print search error");
   }
+});
+var printJobs = /* @__PURE__ */ new Map();
+async function dispatchToPrinter(printer, tsplBuffer, checkNetworkStatus = false) {
+  if (!printer || !printer.type) {
+    throw new Error("\u041D\u0435 \u0432\u044B\u0431\u0440\u0430\u043D \u043F\u0440\u0438\u043D\u0442\u0435\u0440");
+  }
+  if (printer.type === "network") {
+    if (!printer.host)
+      throw new Error("\u041D\u0435 \u0443\u043A\u0430\u0437\u0430\u043D IP-\u0430\u0434\u0440\u0435\u0441 \u0441\u0435\u0442\u0435\u0432\u043E\u0433\u043E \u043F\u0440\u0438\u043D\u0442\u0435\u0440\u0430");
+    const port = Number(printer.port) || 9100;
+    if (checkNetworkStatus) {
+      const st = await queryTscNetworkStatus(printer.host, port, 1500, printer.language || "tspl");
+      if (!st.ok) {
+        throw new Error(`\u041F\u0440\u0438\u043D\u0442\u0435\u0440 \u043D\u0435 \u0433\u043E\u0442\u043E\u0432: ${st.message}`);
+      }
+    }
+    await sendToNetworkTsc(printer.host, port, tsplBuffer);
+  } else if (printer.type === "windows") {
+    if (!printer.windowsPrinterName)
+      throw new Error("\u041D\u0435 \u0432\u044B\u0431\u0440\u0430\u043D \u043F\u0440\u0438\u043D\u0442\u0435\u0440 Windows");
+    await sendToWindowsRawPrinter(printer.windowsPrinterName, tsplBuffer);
+  } else {
+    throw new Error(`\u041D\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043D\u044B\u0439 \u0442\u0438\u043F \u043F\u0440\u0438\u043D\u0442\u0435\u0440\u0430: ${printer.type}`);
+  }
+}
+app.get("/api/printers/windows", async (_, res) => {
+  try {
+    const printers = await listWindowsPrinters();
+    res.json({ printers });
+  } catch (err) {
+    console.error("[/api/printers/windows] Error:", err);
+    res.status(500).send(err?.message || "Failed to list Windows printers");
+  }
+});
+app.post("/api/printers/test", async (req, res) => {
+  const { printer } = req.body;
+  if (!printer)
+    return res.status(400).send("Missing printer");
+  try {
+    if (printer.type === "network") {
+      if (!printer.host)
+        return res.status(400).send("\u0423\u043A\u0430\u0436\u0438\u0442\u0435 IP-\u0430\u0434\u0440\u0435\u0441 \u043F\u0440\u0438\u043D\u0442\u0435\u0440\u0430");
+      const status = await queryTscNetworkStatus(printer.host, Number(printer.port) || 9100, 2500, printer.language || "tspl");
+      return res.json(status);
+    }
+    if (printer.type === "windows") {
+      const list = await listWindowsPrinters();
+      const found = list.includes(printer.windowsPrinterName);
+      return res.json({
+        ok: found,
+        message: found ? `\u041F\u0440\u0438\u043D\u0442\u0435\u0440 "${printer.windowsPrinterName}" \u043D\u0430\u0439\u0434\u0435\u043D \u0432 Windows` : `\u041F\u0440\u0438\u043D\u0442\u0435\u0440 "${printer.windowsPrinterName}" \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D`
+      });
+    }
+    return res.status(400).send("\u041D\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043D\u044B\u0439 \u0442\u0438\u043F \u043F\u0440\u0438\u043D\u0442\u0435\u0440\u0430");
+  } catch (err) {
+    res.status(500).send(err?.message || "Printer check failed");
+  }
+});
+app.post("/api/print-jobs/test-label", async (req, res) => {
+  const { printer, template, bitmaps, sampleCode } = req.body;
+  if (!printer || !template)
+    return res.status(400).send("Missing printer or template");
+  try {
+    const code = sampleCode || "0104607000001122215TestCode91EE1192dGVzdA==";
+    const labelBuf = buildLabelBuffer({ printer, template, code, bitmaps: Array.isArray(bitmaps) ? bitmaps : [] });
+    await dispatchToPrinter(printer, labelBuf, true);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[/api/print-jobs/test-label] Error:", err);
+    res.status(500).send(err?.message || "Test label print failed");
+  }
+});
+app.post("/api/print-jobs/reprint", async (req, res) => {
+  const { printer, template, bitmaps, code, connection, recordId, source } = req.body;
+  if (!printer || !template || !code) {
+    return res.status(400).send("Missing printer, template, or code");
+  }
+  let client;
+  try {
+    const labelBuf = buildLabelBuffer({
+      printer,
+      template,
+      code,
+      bitmaps: Array.isArray(bitmaps) ? bitmaps : []
+    });
+    await dispatchToPrinter(printer, labelBuf, true);
+    if (connection && recordId && source === "printable_codes") {
+      client = await connectWithFallback(connection);
+      const cols = await getTableColumns(client, "printable_codes");
+      const colSet = new Set(cols.map((c) => c.name));
+      if (colSet.has("dtime_status")) {
+        await client.query(
+          "UPDATE printable_codes SET status = 1, dtime_status = NOW() WHERE id = $1;",
+          [recordId]
+        );
+      } else {
+        await client.query(
+          "UPDATE printable_codes SET status = 1 WHERE id = $1;",
+          [recordId]
+        );
+      }
+      await client.end();
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    if (client) {
+      try {
+        await client.end();
+      } catch {
+      }
+    }
+    console.error("[/api/print-jobs/reprint] Error:", err);
+    res.status(500).send(err?.message || "Reprint failed");
+  }
+});
+app.post("/api/print-jobs/start", async (req, res) => {
+  const { connection, selectedGtin, expirationDays, quantity, printer, template, bitmaps } = req.body;
+  const qty = Math.min(1e4, Math.max(1, Number(quantity) || 0));
+  if (!connection || !printer || !template || qty <= 0) {
+    return res.status(400).send("Missing required print job parameters");
+  }
+  let client;
+  try {
+    client = await connectWithFallback(connection);
+    const cols = await getTableColumns(client, "printable_codes");
+    const colSet = new Set(cols.map((c) => c.name));
+    const hasDtimeStatus = colSet.has("dtime_status");
+    const params = [];
+    let where = "status = 0";
+    if (selectedGtin && selectedGtin !== "all") {
+      params.push(`%${selectedGtin}%`);
+      where += ` AND code LIKE $${params.length}`;
+    }
+    if (expirationDays && !isNaN(expirationDays) && Number(expirationDays) > 0) {
+      params.push(Number(expirationDays));
+      where += ` AND dtime_ins >= NOW() - ($${params.length} * INTERVAL '1 day')`;
+    }
+    params.push(qty);
+    const orderCol = colSet.has("id") ? "ORDER BY id ASC" : "";
+    const selectRes = await client.query(
+      `SELECT id, code FROM printable_codes WHERE ${where} ${orderCol} LIMIT $${params.length};`,
+      params
+    );
+    const rows = selectRes.rows;
+    if (rows.length === 0) {
+      await client.end();
+      return res.status(404).send("\u041D\u0435\u0442 \u043D\u0435\u0440\u0430\u0441\u043F\u0435\u0447\u0430\u0442\u0430\u043D\u043D\u044B\u0445 \u043A\u043E\u0434\u043E\u0432 (\u0441\u0442\u0430\u0442\u0443\u0441 0) \u043F\u043E \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u043C \u0444\u0438\u043B\u044C\u0442\u0440\u0430\u043C");
+    }
+    const jobId = import_crypto2.default.randomUUID();
+    const job = {
+      id: jobId,
+      status: "running",
+      requested: qty,
+      available: rows.length,
+      printed: 0,
+      lastCode: null,
+      error: null,
+      stopRequested: false
+    };
+    printJobs.set(jobId, job);
+    if (printJobs.size > 20) {
+      const oldestKey = printJobs.keys().next().value;
+      if (oldestKey && oldestKey !== jobId)
+        printJobs.delete(oldestKey);
+    }
+    res.json({
+      id: job.id,
+      status: job.status,
+      requested: job.requested,
+      available: job.available,
+      printed: job.printed
+    });
+    (async () => {
+      let netSession = null;
+      try {
+        const waitUntilPrinterReady = async (initialMessage) => {
+          job.status = "paused";
+          job.error = initialMessage;
+          while (!job.stopRequested) {
+            await new Promise((r) => setTimeout(r, 750));
+            if (job.stopRequested)
+              break;
+            const st = await netSession.queryStatus();
+            if (st.ok) {
+              job.status = "running";
+              job.error = null;
+              return true;
+            }
+            job.error = `\u041F\u0440\u0438\u043D\u0442\u0435\u0440 \u043D\u0435 \u0433\u043E\u0442\u043E\u0432: ${st.message}`;
+          }
+          job.status = "stopped";
+          return false;
+        };
+        if (printer.type === "network") {
+          netSession = new NetworkPrinterSession(printer.host, printer.port || 9100, printer.language || "tspl");
+          await netSession.connect(5e3);
+          try {
+            await netSession.checkReady();
+          } catch (readyErr) {
+            if (readyErr instanceof PrinterNotReadyError) {
+              const resumed = await waitUntilPrinterReady(readyErr.message);
+              if (!resumed)
+                return;
+            } else {
+              throw readyErr;
+            }
+          }
+        }
+        let dbUpdateChain = Promise.resolve();
+        const queueDbUpdate = (rowId) => {
+          dbUpdateChain = dbUpdateChain.then(() => {
+            if (hasDtimeStatus) {
+              return client.query(
+                "UPDATE printable_codes SET status = 1, dtime_status = NOW() WHERE id = $1 AND status = 0;",
+                [rowId]
+              );
+            }
+            return client.query(
+              "UPDATE printable_codes SET status = 1 WHERE id = $1 AND status = 0;",
+              [rowId]
+            );
+          });
+        };
+        for (let idx = 0; idx < rows.length; idx++) {
+          const row = rows[idx];
+          if (job.stopRequested) {
+            job.status = "stopped";
+            break;
+          }
+          const labelBuf = buildLabelBuffer({
+            printer,
+            template,
+            code: row.code,
+            bitmaps: Array.isArray(bitmaps) ? bitmaps : []
+          });
+          if (netSession) {
+            try {
+              await netSession.sendLabel(labelBuf, idx);
+            } catch (sendErr) {
+              if (sendErr instanceof PrinterNotReadyError) {
+                queueDbUpdate(row.id);
+                job.printed += 1;
+                job.lastCode = row.code;
+                const resumed = await waitUntilPrinterReady(sendErr.message);
+                if (!resumed)
+                  break;
+                continue;
+              }
+              throw sendErr;
+            }
+          } else {
+            await dispatchToPrinter(printer, labelBuf, false);
+            await new Promise((r) => setTimeout(r, 60));
+          }
+          queueDbUpdate(row.id);
+          job.printed += 1;
+          job.lastCode = row.code;
+        }
+        await dbUpdateChain;
+        if (job.status === "running") {
+          job.status = "completed";
+        }
+      } catch (loopErr) {
+        job.status = "error";
+        job.error = loopErr instanceof Error ? loopErr.message : String(loopErr);
+        logToFile(`Print job ${jobId} failed after ${job.printed} labels: ${job.error}`);
+      } finally {
+        try {
+          await netSession?.close();
+        } catch {
+        }
+        try {
+          await client.end();
+        } catch {
+        }
+      }
+    })();
+  } catch (err) {
+    if (client) {
+      try {
+        await client.end();
+      } catch {
+      }
+    }
+    console.error("[/api/print-jobs/start] Error:", err);
+    res.status(500).send(err?.message || "Failed to start print job");
+  }
+});
+app.get("/api/print-jobs/:id", (req, res) => {
+  const job = printJobs.get(req.params.id);
+  if (!job)
+    return res.status(404).send("Print job not found");
+  res.json({
+    id: job.id,
+    status: job.status,
+    requested: job.requested,
+    available: job.available,
+    printed: job.printed,
+    lastCode: job.lastCode,
+    error: job.error
+  });
+});
+app.post("/api/print-jobs/:id/stop", (req, res) => {
+  const job = printJobs.get(req.params.id);
+  if (!job)
+    return res.status(404).send("Print job not found");
+  job.stopRequested = true;
+  res.json({ ok: true });
 });
 app.post("/api/columns", async (req, res) => {
   const { connection } = req.body;
@@ -30809,10 +31652,10 @@ app.post("/api/settings", async (req, res) => {
 });
 var CURRENT_VERSION = "2.1.1";
 try {
-  if ("2.1.23") {
-    CURRENT_VERSION = "2.1.23";
+  if (process.env.APP_VERSION) {
+    CURRENT_VERSION = process.env.APP_VERSION;
   } else {
-    const pkgPath = import_path.default.join(process.cwd(), "package.json");
+    const pkgPath = import_path2.default.join(process.cwd(), "package.json");
     if (import_fs.default.existsSync(pkgPath)) {
       CURRENT_VERSION = JSON.parse(import_fs.default.readFileSync(pkgPath, "utf8")).version;
     }
@@ -30867,7 +31710,7 @@ app.post("/api/download-update", async (req, res) => {
     const asset = latest.assets.find((a) => a.name.endsWith(".exe"));
     if (!asset)
       return res.status(404).send("No executable asset found in latest release");
-    const tempPath = import_path.default.join(exeDir, "markview_new.exe");
+    const tempPath = import_path2.default.join(exeDir, "markview_new.exe");
     downloadProgress = 0;
     res.json({ started: true });
     const file = import_fs.default.createWriteStream(tempPath);
@@ -30917,8 +31760,8 @@ app.post("/api/apply-update", (req, res) => {
     return res.status(400).send("Update cannot be applied in development mode");
   }
   const currentExe = process.execPath;
-  const newExe = import_path.default.join(exeDir, "markview_new.exe");
-  const batchPath = import_path.default.join(exeDir, "apply_update.bat");
+  const newExe = import_path2.default.join(exeDir, "markview_new.exe");
+  const batchPath = import_path2.default.join(exeDir, "apply_update.bat");
   const batchContent = `@echo off
 timeout /t 2 /nobreak > nul
 if exist "${newExe}" (
