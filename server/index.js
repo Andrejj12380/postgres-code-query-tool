@@ -54,6 +54,15 @@ async function getAggregationSchema(client) {
   return { levels, colSet };
 }
 
+function applyStatusWhere(where, params, status) {
+  if (!status || status === 'all') return where;
+  if (status === 'not_deleted') {
+    return `status IS DISTINCT FROM -1 AND ` + where;
+  }
+  params.push(status);
+  return `status = $${params.length} AND ` + where;
+}
+
 function buildCodesWhere({ selectedGtin, startDate, endDate, dateField, status }) {
   const params = [];
   let where = '';
@@ -77,10 +86,7 @@ function buildCodesWhere({ selectedGtin, startDate, endDate, dateField, status }
     where = `code LIKE $${params.length} AND ` + where;
   }
 
-  if (status && status !== 'all') {
-    params.push(status);
-    where = `status = $${params.length} AND ` + where;
-  }
+  where = applyStatusWhere(where, params, status);
 
   return { where, params };
 }
@@ -108,7 +114,7 @@ async function fetchAggregationStats(client, where, params, levels) {
     return `COUNT(DISTINCT ${expr})::int AS ${escapeIdentifier(lvl + '_distinct')}, COUNT(*) FILTER (WHERE ${expr} IS NOT NULL)::int AS ${escapeIdentifier(lvl + '_items')}`;
   });
   const unaggCondition = levels.map(lvl => `${nonEmptyExpr(lvl)} IS NULL`).join(' AND ');
-  selectParts.push(`COUNT(*) FILTER (WHERE ${unaggCondition})::int AS unaggregated_count`);
+  selectParts.push(`COUNT(*) FILTER (WHERE (${unaggCondition}) AND status IS DISTINCT FROM -1)::int AS unaggregated_count`);
 
   const sql = `SELECT ${selectParts.join(', ')} FROM codes WHERE ${where};`;
   const res = await client.query(sql, params);
@@ -539,10 +545,7 @@ app.post('/api/summary', async (req, res) => {
   }
 
   // Filter by status if provided and not 'all'
-  if (status && status !== 'all') {
-    params.push(status);
-    where = `status = $${params.length} AND ` + where;
-  }
+  where = applyStatusWhere(where, params, status);
 
   try {
     const client = await connectWithFallback(connection);
@@ -914,6 +917,47 @@ app.post('/api/aggregation/overview', async (req, res) => {
       }
     }
 
+    // Anomalies: 3) ALARM — deleted codes (status = -1) that still have a parent group assigned!
+    // Checked regardless of the active status filter over the selected date/product scope.
+    let deletedWithParentCount = 0;
+    let deletedWithParentSamples = [];
+    if (levels.length > 0) {
+      const { where: scopeWhere, params: scopeParams } = buildCodesWhere({
+        selectedGtin,
+        startDate,
+        endDate,
+        dateField,
+        status: 'all'
+      });
+      const anyParentExpr = levels.map(l => `${nonEmptyExpr(l)} IS NOT NULL`).join(' OR ');
+      const delCountRes = await client.query(
+        `SELECT COUNT(*)::int AS cnt FROM codes WHERE ${scopeWhere} AND status = -1 AND (${anyParentExpr});`,
+        scopeParams
+      );
+      deletedWithParentCount = Number(delCountRes.rows[0]?.cnt || 0);
+
+      if (deletedWithParentCount > 0) {
+        const lvlSelect = levels.map(l => `${nonEmptyExpr(l)} AS ${escapeIdentifier(l)}`).join(', ');
+        const delSamplesRes = await client.query(
+          `SELECT code, ${lvlSelect}
+           FROM codes
+           WHERE ${scopeWhere} AND status = -1 AND (${anyParentExpr})
+           LIMIT 15;`,
+          scopeParams
+        );
+        // Pick the closest (most specific) parent level populated on the row
+        const bottomUp = [...levels].reverse();
+        deletedWithParentSamples = delSamplesRes.rows.map(r => {
+          const pLvl = bottomUp.find(l => r[l]) || levels[0];
+          return {
+            code: r.code,
+            parentLevel: pLvl,
+            parentCode: r[pLvl] || ''
+          };
+        });
+      }
+    }
+
     await client.end();
 
     res.json({
@@ -927,7 +971,9 @@ app.post('/api/aggregation/overview', async (req, res) => {
       anomalies: {
         unaggregatedCount: aggStats.unaggregatedCount,
         partialLevels,
-        irregularGroups
+        irregularGroups,
+        deletedWithParentCount,
+        deletedWithParentSamples
       }
     });
   } catch (err) {
@@ -1179,8 +1225,15 @@ app.post('/api/aggregation/search', async (req, res) => {
       });
     }
 
-    const totalRes = await client.query(`SELECT COUNT(*)::int AS total FROM codes WHERE ${whereClause};`, [matchedValue]);
-    const itemsCount = Number(totalRes.rows[0]?.total || 0);
+    const totalRes = await client.query(
+      `SELECT
+         COUNT(*) FILTER (WHERE status IS DISTINCT FROM -1)::int AS active_total,
+         COUNT(*) FILTER (WHERE status = -1)::int AS deleted_total
+       FROM codes WHERE ${whereClause};`,
+      [matchedValue]
+    );
+    const itemsCount = Number(totalRes.rows[0]?.active_total || 0);
+    const deletedInsideCount = Number(totalRes.rows[0]?.deleted_total || 0);
 
     let nextLevel = getNextLevel(levels, matchedLevel);
     while (nextLevel !== 'code') {
@@ -1217,6 +1270,7 @@ app.post('/api/aggregation/search', async (req, res) => {
       availableLevels: levels,
       chain,
       itemsCount,
+      deletedInsideCount,
       childLevel: nextLevel,
       childCount: nextLevel === 'code' ? leaves.length : children.length,
       children,
@@ -1241,7 +1295,8 @@ app.post('/api/aggregation/export', async (req, res) => {
     client = await connectWithFallback(connection);
     const { levels, colSet } = await getAggregationSchema(client);
 
-    const { where: baseWhere, params } = buildCodesWhere({ selectedGtin, startDate, endDate, dateField, status });
+    const effectiveStatus = anomalyType === 'deleted_with_parent' ? 'all' : status;
+    const { where: baseWhere, params } = buildCodesWhere({ selectedGtin, startDate, endDate, dateField, status: effectiveStatus });
     let where = baseWhere;
 
     if (filterLevel && filterCode) {
@@ -1255,9 +1310,12 @@ app.post('/api/aggregation/export', async (req, res) => {
         await client.end();
         return res.status(400).send(`Неизвестный уровень ${filterLevel}`);
       }
+    } else if (anomalyType === 'deleted_with_parent' && levels.length > 0) {
+      const anyParent = levels.map(l => `${nonEmptyExpr(l)} IS NOT NULL`).join(' OR ');
+      where += ` AND status = -1 AND (${anyParent})`;
     } else if (anomalyType === 'unaggregated' && levels.length > 0) {
       const unaggCond = levels.map(l => `${nonEmptyExpr(l)} IS NULL`).join(' AND ');
-      where += ` AND (${unaggCond})`;
+      where += ` AND (${unaggCond}) AND status IS DISTINCT FROM -1`;
     } else if (anomalyType === 'partial' && childLevel && parentLevel && levels.includes(childLevel) && levels.includes(parentLevel)) {
       where += ` AND ${nonEmptyExpr(childLevel)} IS NOT NULL AND ${nonEmptyExpr(parentLevel)} IS NULL`;
     }
@@ -1319,10 +1377,7 @@ app.post('/api/full', async (req, res) => {
   }
 
   // Filter by status if provided and not 'all'
-  if (status && status !== 'all') {
-    params.push(status);
-    where = `status = $${params.length} AND ` + where;
-  }
+  where = applyStatusWhere(where, params, status);
 
   const lim = Number(limit) || null; // null means no LIMIT — fetch all matching rows
 
@@ -1367,7 +1422,10 @@ app.post('/api/full', async (req, res) => {
       console.log(`[/api/full] Found ${result.rows.length} rows, extracted ${ids.length} valid IDs`);
       if (ids.length > 0) {
         try {
-          const updateRes = await client.query('UPDATE codes SET status = 9, dtime_status = NOW() WHERE id = ANY($1)', [ids]);
+          const updateRes = await client.query(
+            'UPDATE codes SET status = 9, dtime_status = NOW() WHERE id = ANY($1) AND status IS DISTINCT FROM -1',
+            [ids]
+          );
           console.log(`[/api/full] Update success: changed ${updateRes.rowCount} rows`);
           logToFile(`Updated status to 9 for ${ids.length} records`);
         } catch (updateErr) {
@@ -1437,10 +1495,7 @@ app.post('/api/delete', async (req, res) => {
   }
 
   // status filter
-  if (status && status !== 'all') {
-    params.push(status);
-    where = `status = $${params.length} AND ` + where;
-  }
+  where = applyStatusWhere(where, params, status);
 
   // specific IDs filter
   if (Array.isArray(ids) && ids.length > 0) {

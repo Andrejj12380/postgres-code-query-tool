@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  DbConnection, Product, DateField, ALL_CODE_FIELDS,
+  DbConnection, Product, DateField, ALL_CODE_FIELDS, CODE_STATUS_OPTIONS,
   AggregationOverview, AggregationSearchResult, AggregationFilterPreset
 } from '../types';
 import { exportToCsv, exportToExcel } from '../services/dbService';
@@ -37,7 +37,7 @@ const safeName = (s: string) => s.replace(/[^\w.-]+/g, '_').slice(0, 60);
 const AggregationDashboard: React.FC<Props> = ({ connections, products, fieldLabels, preset }) => {
   const [filters, setFilters] = useState<Filters>({
     dbId: '', gtin: 'all', dateField: 'production_date',
-    startDate: new Date(), endDate: null, isRange: false, status: 'all', customStatus: ''
+    startDate: new Date(), endDate: null, isRange: false, status: 'not_deleted', customStatus: ''
   });
   const [overview, setOverview] = useState<AggregationOverview | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -103,7 +103,7 @@ const AggregationDashboard: React.FC<Props> = ({ connections, products, fieldLab
       startDate: p.startDate ?? new Date(),
       endDate: p.endDate ?? null,
       isRange: !!p.isRange,
-      status: p.selectedStatus || 'all',
+      status: p.selectedStatus || 'not_deleted',
       customStatus: p.customStatus || ''
     };
     setFilters(next);
@@ -193,10 +193,9 @@ const AggregationDashboard: React.FC<Props> = ({ connections, products, fieldLab
         <div className="space-y-1">
           <label className="text-sm font-semibold text-gray-700">Статус</label>
           <select className={inputCls} value={filters.status} onChange={e => set('status', e.target.value)}>
-            <option value="all">Все статусы</option>
-            <option value="1">1 - Новые</option>
-            <option value="9">9 - Выгруженные</option>
-            <option value="custom">Другой...</option>
+            {CODE_STATUS_OPTIONS.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
           </select>
           {filters.status === 'custom' && (
             <input className={inputCls} placeholder="Введите статус..." value={filters.customStatus} onChange={e => set('customStatus', e.target.value)} />
@@ -294,6 +293,22 @@ const AggregationDashboard: React.FC<Props> = ({ connections, products, fieldLab
         )}
         {searchResult && searchResult.found && searchResult.matchedLevel && searchResult.chain && (
           <div className="space-y-3">
+            {searchResult.matchedLevel === 'code' && Number(searchResult.leaves?.[0]?.status) === -1 && (
+              (searchResult.chain.sscc1 || searchResult.chain.sscc || searchResult.chain.grcode) ? (
+                <div className="bg-red-50 border-2 border-red-300 text-red-900 rounded-lg px-4 py-2.5 text-sm font-semibold">
+                  🚨 АЛАРМ: Этот код помечен как удалённый (статус -1), но привязан к упаковке!
+                </div>
+              ) : (
+                <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-xs font-semibold">
+                  ❌ Код удалён на линии (статус -1)
+                </div>
+              )
+            )}
+            {searchResult.matchedLevel !== 'code' && (searchResult.deletedInsideCount || 0) > 0 && (
+              <div className="bg-red-50 border-2 border-red-300 text-red-900 rounded-lg px-4 py-2.5 text-sm font-semibold">
+                🚨 АЛАРМ: Внутри этого контейнера обнаружено удалённых кодов (статус -1): {searchResult.deletedInsideCount} шт.!
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-2 text-sm">
               {(['sscc1', 'sscc', 'grcode', 'code'] as const)
                 .filter(l => l === 'code' || searchResult.availableLevels.includes(l))
@@ -364,6 +379,7 @@ const AggregationDashboard: React.FC<Props> = ({ connections, products, fieldLab
                 anomalies={overview.anomalies}
                 labelOf={labelOf}
                 onExportUnaggregated={() => exportRows({ anomalyType: 'unaggregated' }, buildBaseBody(filters), 'aggregation_unaggregated')}
+                onExportDeletedWithParent={() => exportRows({ anomalyType: 'deleted_with_parent' }, buildBaseBody(filters), 'aggregation_deleted_alarm')}
                 onExportPartial={(childLevel, parentLevel) => exportRows({ anomalyType: 'partial', childLevel, parentLevel }, buildBaseBody(filters), `aggregation_partial_${childLevel}`)}
                 onSearch={runSearch}
               />

@@ -1,6 +1,6 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { DbConnection, Product, QueryResult, DateField, ALL_CODE_FIELDS, CodeField, SummaryAggregationInfo, AggregationFilterPreset } from '../types';
+import { DbConnection, Product, QueryResult, DateField, ALL_CODE_FIELDS, CodeField, SummaryAggregationInfo, AggregationFilterPreset, CODE_STATUS_OPTIONS } from '../types';
 import { generateSqlQuery, exportToCsv, exportResultsToExcel, exportToExcel } from '../services/dbService';
 
 interface DashboardProps {
@@ -30,7 +30,7 @@ const Dashboard: React.FC<DashboardProps> = ({ connections, products, fieldLabel
   const [isLoadingColumns, setIsLoadingColumns] = useState(false);
   const [columnsError, setColumnsError] = useState<string | null>(null);
   const [markAsExported, setMarkAsExported] = useState(false);
-  const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [selectedStatus, setSelectedStatus] = useState<string>('not_deleted');
   const [customStatus, setCustomStatus] = useState<string>('');
 
   const columnsRequestIdRef = useRef(0);
@@ -437,10 +437,9 @@ const Dashboard: React.FC<DashboardProps> = ({ connections, products, fieldLabel
               value={selectedStatus}
               onChange={e => setSelectedStatus(e.target.value)}
             >
-              <option value="all">Все статусы</option>
-              <option value="1">1 - Новые</option>
-              <option value="9">9 - Выгруженные</option>
-              <option value="custom">Другой...</option>
+              {CODE_STATUS_OPTIONS.map(opt => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
             </select>
             {selectedStatus === 'custom' && (
               <input

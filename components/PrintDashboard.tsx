@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DbConnection, Product } from '../types';
+import { DbConnection, Product, getCodeStatusMeta } from '../types';
 import { exportResultsToExcel } from '../services/dbService';
 import ScannerSetupModal from './ScannerSetupModal';
 import { handleScannerKeyDown, normalizeScannedCode, useScannerHotkeysGuard, useSerialScanner } from '../utils/scannerInput';
@@ -322,10 +322,18 @@ const PrintDashboard: React.FC<PrintDashboardProps> = ({ connections, products }
                                     {codeSearchResults.map((rec, idx) => {
                                         const st = Number(rec.status);
                                         const isUnprinted = codeSearchSource === 'printable_codes' && st === 0;
+                                        const codesMeta = codeSearchSource === 'codes' ? getCodeStatusMeta(rec.status) : null;
                                         return (
-                                            <tr key={`${rec.id ?? rec.code}-${idx}`} className="hover:bg-blue-50/50">
+                                            <tr
+                                                key={`${rec.id ?? rec.code}-${idx}`}
+                                                className={`hover:bg-blue-50/50 ${codesMeta?.isDeleted ? 'bg-red-50/50' : ''}`}
+                                            >
                                                 <td className="px-4 py-2.5 whitespace-nowrap">
-                                                    {isUnprinted ? (
+                                                    {codesMeta ? (
+                                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${codesMeta.badgeClass}`}>
+                                                            {codesMeta.label}
+                                                        </span>
+                                                    ) : isUnprinted ? (
                                                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
                                                             ⏳ Не распечатан (статус 0)
                                                         </span>

@@ -1,6 +1,6 @@
 
 import React, { useState, useRef } from 'react';
-import { DbConnection, Product, DateField, FullCodeRecord } from '../types';
+import { DbConnection, Product, DateField, FullCodeRecord, CODE_STATUS_OPTIONS, getCodeStatusMeta } from '../types';
 import ScannerSetupModal from './ScannerSetupModal';
 import { handleScannerKeyDown, normalizeScannedCode, useScannerHotkeysGuard, useSerialScanner } from '../utils/scannerInput';
 
@@ -359,10 +359,9 @@ const MaintenanceDashboard: React.FC<MaintenanceDashboardProps> = ({ connections
               value={selectedStatus}
               onChange={e => setSelectedStatus(e.target.value)}
             >
-              <option value="all">Все статусы</option>
-              <option value="1">1 - Новые</option>
-              <option value="9">9 - Выгруженные</option>
-              <option value="custom">Другой...</option>
+              {CODE_STATUS_OPTIONS.map(opt => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
             </select>
             {selectedStatus === 'custom' && (
               <input
@@ -498,17 +497,33 @@ const MaintenanceDashboard: React.FC<MaintenanceDashboardProps> = ({ connections
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {sortedRecords.map((rec) => (
-                  <tr key={rec.id} className={`hover:bg-blue-50 transition-colors ${selectedIds.includes(rec.id) ? 'bg-blue-50' : ''}`}>
-                    <td className="px-4 py-3">
-                      <input type="checkbox" checked={selectedIds.includes(rec.id)} onChange={() => toggleSelectId(rec.id)} className="rounded" />
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">{rec.dtime_ins}</td>
-                    <td className="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">{rec.production_date}</td>
-                    <td className="px-4 py-3 text-sm font-mono break-all">{rec.code}</td>
-                    <td className="px-4 py-3 text-sm text-right font-bold text-gray-600">{rec.status}</td>
-                  </tr>
-                ))}
+                {sortedRecords.map((rec) => {
+                  const stMeta = getCodeStatusMeta(rec.status);
+                  return (
+                    <tr
+                      key={rec.id}
+                      className={`hover:bg-blue-50 transition-colors ${
+                        selectedIds.includes(rec.id)
+                          ? 'bg-blue-50'
+                          : stMeta.isDeleted
+                          ? 'bg-red-50/40'
+                          : ''
+                      }`}
+                    >
+                      <td className="px-4 py-3">
+                        <input type="checkbox" checked={selectedIds.includes(rec.id)} onChange={() => toggleSelectId(rec.id)} className="rounded" />
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">{rec.dtime_ins}</td>
+                      <td className="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">{rec.production_date}</td>
+                      <td className="px-4 py-3 text-sm font-mono break-all">{rec.code}</td>
+                      <td className="px-4 py-3 text-sm text-right whitespace-nowrap">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${stMeta.badgeClass}`}>
+                          {stMeta.label}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

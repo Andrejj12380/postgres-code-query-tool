@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AggregationNode, AggregationLeafRecord, AggregationLevel } from '../types';
+import { AggregationNode, AggregationLeafRecord, AggregationLevel, getCodeStatusMeta } from '../types';
 
 export async function postJson<T>(path: string, body: unknown): Promise<T> {
   const apiBase = (import.meta.env.VITE_API_BASE as string) || '';
@@ -54,17 +54,24 @@ export const LeavesTable: React.FC<{ leaves: AggregationLeafRecord[]; onSearch: 
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
-          {leaves.map((l, i) => (
-            <tr key={`${l.id ?? l.code}-${i}`} className="hover:bg-blue-50">
-              <td className="px-3 py-1.5 font-mono break-all">
-                <button type="button" className="text-left hover:text-blue-600" onClick={() => onSearch(l.code)} title="Показать цепочку агрегации">
-                  {l.code}
-                </button>
-              </td>
-              <td className="px-3 py-1.5 text-gray-600">{l.status ?? ''}</td>
-              <td className="px-3 py-1.5 text-gray-500 whitespace-nowrap">{String(l.production_date || l.dtime_ins || '').slice(0, 19)}</td>
-            </tr>
-          ))}
+          {leaves.map((l, i) => {
+            const stMeta = getCodeStatusMeta(l.status);
+            return (
+              <tr key={`${l.id ?? l.code}-${i}`} className={stMeta.isDeleted ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-blue-50'}>
+                <td className="px-3 py-1.5 font-mono break-all">
+                  <button type="button" className="text-left hover:text-blue-600" onClick={() => onSearch(l.code)} title="Показать цепочку агрегации">
+                    {l.code}
+                  </button>
+                </td>
+                <td className="px-3 py-1.5 whitespace-nowrap">
+                  <span className={`inline-block px-2 py-0.5 rounded-full border text-[11px] font-semibold ${stMeta.badgeClass}`}>
+                    {stMeta.label}
+                  </span>
+                </td>
+                <td className="px-3 py-1.5 text-gray-500 whitespace-nowrap">{String(l.production_date || l.dtime_ins || '').slice(0, 19)}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

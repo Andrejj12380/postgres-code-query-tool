@@ -6,12 +6,24 @@ interface Props {
   labelOf: (level: string) => string;
   onExportUnaggregated: () => void;
   onExportPartial: (childLevel: string, parentLevel: string) => void;
+  onExportDeletedWithParent: () => void;
   onSearch: (code: string) => void;
 }
 
-const AggregationAnomalies: React.FC<Props> = ({ anomalies, labelOf, onExportUnaggregated, onExportPartial, onSearch }) => {
-  const { unaggregatedCount, partialLevels, irregularGroups } = anomalies;
-  const hasAny = unaggregatedCount > 0 || partialLevels.length > 0 || irregularGroups.length > 0;
+const AggregationAnomalies: React.FC<Props> = ({
+  anomalies,
+  labelOf,
+  onExportUnaggregated,
+  onExportPartial,
+  onExportDeletedWithParent,
+  onSearch
+}) => {
+  const { unaggregatedCount, partialLevels, irregularGroups, deletedWithParentCount = 0, deletedWithParentSamples = [] } = anomalies;
+  const hasAny =
+    deletedWithParentCount > 0 ||
+    unaggregatedCount > 0 ||
+    partialLevels.length > 0 ||
+    irregularGroups.length > 0;
 
   if (!hasAny) {
     return (
@@ -22,8 +34,45 @@ const AggregationAnomalies: React.FC<Props> = ({ anomalies, labelOf, onExportUna
   }
 
   return (
-    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-4">
-      <h3 className="font-bold text-amber-800">Проверка аномалий</h3>
+    <div className="space-y-4">
+      {deletedWithParentCount > 0 && (
+        <div className="bg-red-50 border-2 border-red-400 rounded-xl p-4 space-y-2 animate-fadeIn shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-bold text-red-800 flex items-center gap-2">
+              <span>🚨 АЛАРМ: Удалённые коды (статус -1) с привязанным родителем!</span>
+            </h3>
+            <button
+              type="button"
+              onClick={onExportDeletedWithParent}
+              className="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg font-semibold shadow-sm"
+            >
+              ⬇ Выгрузить список ({deletedWithParentCount.toLocaleString()})
+            </button>
+          </div>
+          <p className="text-xs text-red-700">
+            Найдено записей со статусом <b>-1 (Удалён)</b>, у которых заполнено групповое поле упаковки: <b>{deletedWithParentCount.toLocaleString()}</b> шт. У удалённых кодов не должно быть родителя.
+          </p>
+          {deletedWithParentSamples.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {deletedWithParentSamples.map((s, idx) => (
+                <button
+                  key={`${s.code}-${idx}`}
+                  type="button"
+                  onClick={() => onSearch(s.code)}
+                  className="font-mono text-xs bg-white border border-red-300 text-red-900 rounded px-2 py-1 hover:bg-red-100 text-left break-all"
+                  title={`Родитель (${labelOf(s.parentLevel)}): ${s.parentCode}`}
+                >
+                  {s.code.slice(0, 32)}… → {labelOf(s.parentLevel)}: {s.parentCode}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {(unaggregatedCount > 0 || partialLevels.length > 0 || irregularGroups.length > 0) && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-4">
+          <h3 className="font-bold text-amber-800">Проверка аномалий</h3>
 
       {unaggregatedCount > 0 && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -69,6 +118,8 @@ const AggregationAnomalies: React.FC<Props> = ({ anomalies, labelOf, onExportUna
           </div>
         </div>
       ))}
+        </div>
+      )}
     </div>
   );
 };

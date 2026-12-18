@@ -119,6 +119,8 @@ export interface AggregationOverview {
     unaggregatedCount: number;
     partialLevels: AggregationPartialAnomaly[];
     irregularGroups: AggregationIrregularGroup[];
+    deletedWithParentCount?: number;
+    deletedWithParentSamples?: Array<{ code: string; parentLevel: string; parentCode: string }>;
   };
 }
 
@@ -135,6 +137,7 @@ export interface AggregationSearchResult {
     code: string | null;
   };
   itemsCount?: number;
+  deletedInsideCount?: number;
   childLevel?: AggregationLevel | null;
   childCount?: number;
   children?: AggregationNode[];
@@ -176,3 +179,54 @@ export const ALL_CODE_FIELDS: CodeField[] = [
   { key: 'dtime_sscc1', label: 'Дата SSCC1' },
   { key: 'production_date', label: 'Дата производства' }
 ];
+
+export const CODE_STATUS_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: 'not_deleted', label: 'Без удалённых (кроме -1)' },
+  { value: '1', label: '1 — Новые (нанесены)' },
+  { value: '9', label: '9 — Выгруженные' },
+  { value: '0', label: '0 — Распечатанные (не нанесены)' },
+  { value: '-1', label: '-1 — Удалённые' },
+  { value: 'all', label: 'Все записи (включая -1)' },
+  { value: 'custom', label: 'Другой...' }
+];
+
+export function getCodeStatusMeta(status: number | string | null | undefined): {
+  label: string;
+  badgeClass: string;
+  isDeleted: boolean;
+} {
+  const num = status === null || status === undefined || status === '' ? NaN : Number(status);
+  if (num === -1) {
+    return {
+      label: '❌ Удалён (-1)',
+      badgeClass: 'bg-red-100 text-red-800 border-red-300',
+      isDeleted: true
+    };
+  }
+  if (num === 0) {
+    return {
+      label: '🖨️ Распечатан, не нанесён (0)',
+      badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
+      isDeleted: false
+    };
+  }
+  if (num === 1) {
+    return {
+      label: '✅ Новый (1)',
+      badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+      isDeleted: false
+    };
+  }
+  if (num === 9) {
+    return {
+      label: '📤 Выгружен (9)',
+      badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+      isDeleted: false
+    };
+  }
+  return {
+    label: `Статус ${status ?? '—'}`,
+    badgeClass: 'bg-gray-100 text-gray-700 border-gray-200',
+    isDeleted: false
+  };
+}

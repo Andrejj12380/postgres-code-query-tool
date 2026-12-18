@@ -62,7 +62,9 @@ export const generateSqlQuery = (
     whereClause = `code LIKE '%${selectedGtin}%' AND ` + whereClause;
   }
 
-  if (status !== 'all') {
+  if (status === 'not_deleted') {
+    whereClause = `status IS DISTINCT FROM -1 AND ` + whereClause;
+  } else if (status !== 'all') {
     whereClause = `status = '${status}' AND ` + whereClause;
   }
 
